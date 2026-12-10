@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.vercel/
+.env
+.env.*
+*.log
+
+# Dados sensíveis do cliente: nunca versionar
+referencias/dossie-vitalize.html
