@@ -48,6 +48,7 @@ var VITALIZE = {
    *   modo: 'numero' -> https://api.whatsapp.com/send?phone=<numero>&text=...
    *   modo: 'link'   -> https://wa.me/message/<codigo>?text=...  (pré-preenchimento NÃO confirmado)
    *   alternativo: número reserva. Só é usado se ativo: true (e então vale no lugar do modo).
+   * foto.arquivo: caminho do WebP 1:1 (800x800) ou null para o fallback amarelo com logo.
    * foto.posicao: object-position da foto no card (ajuste fino do enquadramento).
    */
   unidades: [
@@ -73,7 +74,8 @@ var VITALIZE = {
       endereco: 'Rua Governador Luís Cavalcante, 106',
       instagram: 'vitalizecoitedonoia',
       whatsapp: { modo: 'numero', link: null, numero: '5582988057620', alternativo: null },
-      foto: { arquivo: 'img/unidades/coite.webp', posicao: '50% 50%' },
+      // Original tem banner com "melhores preços" (regra: nenhum preço/comparação). Fallback até chegar a foto tratada/IA.
+      foto: { arquivo: null, posicao: '50% 50%' },
     },
     {
       id: 'igaci',
@@ -112,7 +114,8 @@ var VITALIZE = {
         // Número próprio da unidade: usar se o link curto não pré-preencher a mensagem.
         alternativo: { numero: '5582982327118', ativo: false },
       },
-      foto: { arquivo: 'img/unidades/teotonio.webp', posicao: '50% 50%' },
+      // Original tem reflexo de pessoa no vidro. Fallback até chegar a foto tratada.
+      foto: { arquivo: null, posicao: '50% 50%' },
     },
     {
       id: 'campoalegre',
@@ -137,6 +140,7 @@ var VITALIZE = {
   // Todos os textos da página, para o cliente revisar num lugar só.
   textos: {
     titulo: 'Escolha sua cidade e fale com a Vitalize no WhatsApp',
+    unidadeApoio: 'Toque na sua cidade.',
     precisaTitulo: 'O que você precisa?',
     precisaApoio: 'Toque no que quer fazer. A gente confirma tudo pelo WhatsApp.',
     checkupBotao: 'Check-up completo',
@@ -149,16 +153,22 @@ var VITALIZE = {
     barraNenhumExame: 'Nenhum exame marcado',
     barraUmExame: '1 exame marcado',
     barraVariosExames: '{n} exames marcados',
+    barraSemUnidadeApoio: 'Sem unidade',
     unidadesTitulo: 'Nossas unidades',
     cardWhatsApp: 'Chamar no WhatsApp',
     cardInstagram: 'Ver no Instagram',
+    unidadesApoio: 'Endereço, WhatsApp e Instagram de cada unidade.',
+    fotoEmBreve: 'Foto da fachada em breve',
     fotoAlt: 'Fachada da Vitalize em {cidade}',
     logoAlt: 'Vitalize Clínica e Laboratório',
     clinicaTitulo: 'Clínica com profissionais',
     clinicaApoio: 'Atendimento com especialistas, com agenda que alterna entre as unidades. Pergunte no WhatsApp quando tem na sua cidade.',
+    especialidadesTitulo: 'Especialidades',
     especialidades: ['Clínico geral', 'Pediatria', 'Dermatologia', 'Nutrição', 'Psicologia'],
     profissionais: '[LISTA DE PROFISSIONAIS — A CONFIRMAR]',
+    examesClinicaTitulo: 'Exames na clínica',
     examesClinica: ['Eletrocardiograma', 'Holter e MAPA 24h', 'Espirometria', 'Ultrassonografias', 'Citologia'],
+    coletaTitulo: 'Coleta em casa',
     coletaDomiciliar: 'Também fazemos coleta em casa. Chame no WhatsApp para combinar.',
     rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
   },
