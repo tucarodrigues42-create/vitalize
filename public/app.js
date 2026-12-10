@@ -140,6 +140,188 @@
     return;
   }
 
-  // ---------- Parte 2: navegador (Etapa 2) ----------
+  // ---------- Parte 2: navegador ----------
   root.VitalizeApp = api;
+  var doc = root.document;
+  if (!doc) return;
+
+  var T = DATA.textos;
+  var state = createState();
+  var $ = function (sel) { return doc.querySelector(sel); };
+
+  function el(tag, attrs, filhos) {
+    var n = doc.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === 'texto') n.textContent = attrs[k];
+      else if (k === 'classe') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (filhos || []).forEach(function (f) { if (f) n.appendChild(f); });
+    return n;
+  }
+
+  function fmt(t, vars) {
+    return t.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
+  }
+
+  // Monta a estrutura UMA vez a partir do data.js. Depois só render() mexe em atributos e textos.
+  function montar() {
+    doc.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = T[n.getAttribute('data-t')]; });
+    doc.querySelectorAll('[data-alt]').forEach(function (n) { n.alt = T[n.getAttribute('data-alt')]; });
+
+    var cidades = $('[data-slot="cidades"]');
+    DATA.unidades.forEach(function (u) {
+      var extra = u.rotulo !== u.cidade ? u.rotulo.replace(u.cidade, '').replace(/[()]/g, '').trim() : '';
+      cidades.appendChild(el('button', { type: 'button', classe: 'cidade', 'data-action': 'unidade', 'data-id': u.id, 'aria-pressed': 'false' }, [
+        el('span', { texto: u.cidade }),
+        extra ? el('span', { classe: 'cidade__matriz', texto: ' ' + extra }) : null,
+      ]));
+    });
+
+    var grupos = $('[data-slot="grupos"]');
+    var lista = $('[data-slot="lista"]');
+    DATA.grupos.forEach(function (g) {
+      grupos.appendChild(el('button', { type: 'button', classe: 'grupo', 'data-action': 'grupo', 'data-id': g.id, 'aria-pressed': 'false' }, [
+        el('span', { classe: 'grupo__marca', 'aria-hidden': 'true' }),
+        el('span', {}, [
+          el('span', { classe: 'grupo__nome', texto: g.nome }),
+          el('span', { classe: 'grupo__contagem', 'data-contagem': g.id }),
+        ]),
+      ]));
+      lista.appendChild(el('fieldset', {}, [el('legend', { texto: g.nome })].concat(g.exames.map(function (id) {
+        var e = DATA.exames.filter(function (x) { return x.id === id; })[0];
+        return el('label', { classe: 'exame' }, [
+          el('input', { type: 'checkbox', 'data-action': 'exame', 'data-id': id }),
+          el('span', { texto: e.nome }),
+        ]);
+      }))));
+    });
+
+    var cards = $('[data-slot="cards"]');
+    DATA.unidades.forEach(function (u) {
+      var foto = u.foto && u.foto.arquivo
+        ? el('div', { classe: 'card__foto' }, [el('img', {
+            src: u.foto.arquivo, width: '800', height: '800', loading: 'lazy', decoding: 'async',
+            alt: fmt(T.fotoAlt, { cidade: u.cidade }), style: 'object-position:' + u.foto.posicao,
+          })])
+        : el('div', { classe: 'card__foto card__foto--vazia', title: T.fotoEmBreve }, [el('img', {
+            src: 'img/logo-vitalize.webp', width: '240', height: '61', loading: 'lazy', alt: T.logoAlt,
+          })]);
+      cards.appendChild(el('li', { classe: 'card' }, [
+        foto,
+        el('div', {}, [
+          el('h3', { classe: 'card__nome', texto: u.rotulo }),
+          el('p', { classe: 'card__endereco', texto: u.endereco }),
+        ]),
+        el('div', { classe: 'card__acoes' }, [
+          el('a', {
+            classe: 'card__whats', rel: 'noopener', target: '_blank', 'data-origem': 'card', 'data-id': u.id,
+            href: buildWhatsAppUrl(u, buildCardMessage(u)), texto: T.cardWhatsApp,
+          }),
+          el('a', {
+            classe: 'card__insta', rel: 'noopener', target: '_blank',
+            href: 'https://www.instagram.com/' + u.instagram + '/', texto: T.cardInstagram + ' @' + u.instagram,
+          }),
+        ]),
+      ]));
+    });
+
+    [['especialidades', T.especialidades], ['examesClinica', T.examesClinica]].forEach(function (par) {
+      var ul = $('[data-slot="' + par[0] + '"]');
+      par[1].forEach(function (t) { ul.appendChild(el('li', { texto: t })); });
+    });
+  }
+
+  function pressed(marcados, total) {
+    return marcados === 0 ? 'false' : marcados === total ? 'true' : 'mixed';
+  }
+
+  // Toda a interface é recalculada a partir do estado.
+  function render() {
+    var v = derivar(state);
+
+    doc.querySelectorAll('[data-action="unidade"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-id') === state.unidadeId));
+    });
+
+    $('[data-action="checkup"]').setAttribute('aria-pressed', pressed(v.totalMarcados, DATA.exames.length));
+    v.grupos.forEach(function (g) {
+      $('[data-action="grupo"][data-id="' + g.id + '"]').setAttribute('aria-pressed', pressed(g.marcados, g.total));
+      $('[data-contagem="' + g.id + '"]').textContent = fmt(T.grupoContagem, { n: g.marcados, m: g.total });
+    });
+    doc.querySelectorAll('[data-action="exame"]').forEach(function (c) {
+      c.checked = state.exames.indexOf(c.getAttribute('data-id')) !== -1;
+    });
+
+    var toggle = $('[data-action="lista"]');
+    toggle.setAttribute('aria-expanded', String(v.listaAberta));
+    toggle.textContent = v.listaAberta ? T.ocultarDetalhes : T.verDetalhes;
+    $('[data-slot="lista"]').hidden = !v.listaAberta;
+
+    var n = v.totalMarcados;
+    $('[data-slot="barra-unidade"]').textContent = v.unidade ? v.unidade.rotulo : T.barraSemUnidadeApoio;
+    $('[data-slot="barra-contagem"]').textContent =
+      n === 0 ? T.barraNenhumExame : n === 1 ? T.barraUmExame : fmt(T.barraVariosExames, { n: n });
+
+    var botao = $('[data-slot="barra-botao"]');
+    botao.href = v.hrefBarra;
+    if (v.unidade) {
+      botao.textContent = T.barraEnviar;
+      botao.setAttribute('data-estado', 'pronto');
+      botao.setAttribute('target', '_blank');
+      botao.setAttribute('rel', 'noopener');
+    } else {
+      botao.textContent = T.barraSemUnidade;
+      botao.setAttribute('data-estado', 'sem-unidade');
+      botao.removeAttribute('target');
+      botao.removeAttribute('rel');
+    }
+  }
+
+  function setState(novo) {
+    state = novo;
+    render();
+  }
+
+  function onClick(ev) {
+    var alvo = ev.target.closest('[data-action]');
+    if (!alvo || alvo.getAttribute('data-action') === 'exame') return;
+    var id = alvo.getAttribute('data-id');
+    switch (alvo.getAttribute('data-action')) {
+      case 'unidade': setState(acoes.selecionarUnidade(state, id)); break;
+      case 'grupo': setState(acoes.alternarGrupo(state, id)); break;
+      case 'checkup': setState(acoes.alternarCheckup(state)); break;
+      case 'lista': setState(acoes.alternarLista(state)); break;
+    }
+  }
+
+  function onChange(ev) {
+    var alvo = ev.target;
+    if (alvo.getAttribute('data-action') === 'exame') setState(acoes.alternarExame(state, alvo.getAttribute('data-id')));
+  }
+
+  // Sem unidade: a âncora leva à seleção e põe o foco no primeiro botão de cidade.
+  function onBarra(ev) {
+    if (state.unidadeId) return;
+    ev.preventDefault();
+    $('#unidade').scrollIntoView({ block: 'start' });
+    var primeiro = $('[data-action="unidade"]');
+    if (primeiro) primeiro.focus({ preventScroll: true });
+  }
+
+  // Reserva no fim da página exatamente a altura da barra.
+  function reservarEspaco() {
+    var barra = $('[data-slot="barra"]');
+    var atualizar = function () { doc.documentElement.style.setProperty('--barra-altura', barra.offsetHeight + 'px'); };
+    atualizar();
+    if (root.ResizeObserver) new root.ResizeObserver(atualizar).observe(barra);
+    else root.addEventListener('resize', atualizar);
+  }
+
+  montar();
+  render();
+  reservarEspaco();
+  doc.addEventListener('click', onClick);
+  doc.addEventListener('change', onChange);
+  $('[data-slot="barra-botao"]').addEventListener('click', onBarra);
 })(this);
