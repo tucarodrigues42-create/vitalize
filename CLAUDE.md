@@ -54,7 +54,7 @@ Nada de dado espalhado pelo HTML. Unidades, exames, grupos, textos, modo de link
 | arapiraca | Arapiraca (matriz) | Rua Nossa Senhora de Fátima, 360 · CEP 57300-340 | @vitalizearapiraca | link curto https://wa.me/message/77SLG6HENYHAH1 |
 | coite | Coité do Nóia | Rua Governador Luís Cavalcante, 106 | @vitalizecoitedonoia | número 5582988057620 |
 | igaci | Igaci | Rua Joaquim Mauricio, 76 | @vitalizeigaci | número 5582988057848 |
-| junqueiro | Junqueiro | Praça Padre Aurélio Góis, 1296, Centro (veio do CNPJ, validar com o cliente) | @vitalizejunqueiro | link curto https://wa.me/message/SLVIKQ4VFRG5J1; alternativa: número central 5582999265275 |
+| junqueiro | Junqueiro | Praça Padre Aurélio Góis, 129, Centro · CEP 57270-000 (confirmado pelo dono em 10/12/2026; o CNPJ dizia 1296) | @vitalizejunqueiro | link curto https://wa.me/message/SLVIKQ4VFRG5J1; alternativa: número central 5582999265275 |
 | teotonio | Teotônio Vilela | Rua Manoelito Bernardino de Oliveira, 281 · CEP 57265-000 | @vitalizeteotoniovilela | link curto https://wa.me/message/ME6POBQXD3CXG1; alternativa: número próprio 5582982327118 |
 | campoalegre | Campo Alegre | Rua Monsenhor Hildebrando V. Guimarães, 112 | @vitalizecampoalegre | número 5582987395438 |
 
@@ -156,7 +156,6 @@ GitHub + Vercel (Framework: Other, Output Directory: `public`, sem build). `verc
 - Confirmar se as 6 unidades fazem os 20 exames.
 - Testar o pré-preenchimento nos 3 links curtos (celular real, navegador do Instagram).
 - WhatsApp de Arapiraca: confirmar se o número central 5582999265275 pode ser usado.
-- Validar o endereço de Junqueiro.
 - Arapiraca teve um segundo ponto no Centro (Rua 15 de Novembro): confirmar se ainda funciona.
 - Divergência entre os 20 exames da arte e os exames citados nos check-ups do dossiê.
 - Decidir se os outros exames da rede entram no seletor.

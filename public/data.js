@@ -88,7 +88,7 @@ var VITALIZE = {
       id: 'junqueiro',
       cidade: 'Junqueiro',
       rotulo: 'Junqueiro',
-      endereco: 'Praça Padre Aurélio Góis, 1296, Centro [ENDEREÇO A CONFIRMAR]',
+      endereco: 'Praça Padre Aurélio Góis, 129, Centro · CEP 57270-000',
       instagram: 'vitalizejunqueiro',
       whatsapp: {
         modo: 'link',
