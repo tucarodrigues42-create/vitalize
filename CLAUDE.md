@@ -31,7 +31,9 @@ O repositório já nasce com esta estrutura. `public/index.html` é só um place
 Veja `referencias/LEIAME.md` para a lista do que está presente e do que falta. Estado atual:
 - `dossie-vitalize.html` (2,3 MB, com imagens embutidas; fica só local, fora do Git): NÃO abrir inteiro. Extrair só o texto com script (remover data: URIs, style e script). Se não estiver na pasta, avise e siga só com este arquivo.
 - `logos/`: logo-vitalize-horizontal.png e icone-vitalize.png (já com fundo transparente de verdade).
-- `exames/` (arte dos 20 exames), `prototipo/` (HTML de referência: layout e fluxo corretos, não copiar o código) e `fotos/` (fachadas, `<id>.jpg`) podem estar vazias. Se estiverem, NÃO invente: siga o texto deste arquivo, use placeholders e registre nas pendências.
+- `exames/quais-exames-anualmente.jpg`: arte dos 20 exames (confere com a lista deste arquivo; não traz colesterol, glicemia nem triglicerídeos).
+- `fotos/<id>.jpg`: fachadas das 6 unidades (arapiraca, coite, igaci, junqueiro, teotonio, campoalegre), todas em formato vertical. Veja a seção "Fotos das fachadas" para as restrições de uso.
+- `prototipo/` (HTML de referência: layout e fluxo corretos, não copiar o código) pode estar vazia. Se estiver, NÃO invente: siga o texto deste arquivo, use placeholders e registre nas pendências.
 - Em conflito entre este arquivo e o dossiê, vale este arquivo. Registrar o conflito nas pendências.
 
 ## Fluxo da página
@@ -104,7 +106,12 @@ Pode me passar valores e horários disponíveis?
 - Alt: "Vitalize Clínica e Laboratório". Não redesenhar, recolorir nem distorcer. Pendência: pedir ao cliente o logo em vetor.
 
 ### Fotos das fachadas
-Originais em /referencias/fotos (nome do arquivo = id da unidade). Gerar WebP de até 800 px, qualidade ~75, em /public/img/unidades/<id>.webp, com width, height, alt ("Fachada da Vitalize em <cidade>") e lazy. Foto ausente: fundo amarelo com logo, sem imagem quebrada, e registrar na pendência. Nenhuma foto acima da dobra.
+Originais em /referencias/fotos (nome do arquivo = id da unidade). As fotos são verticais (retrato): no card, usar `object-fit: cover` com proporção fixa (por exemplo 4:3 ou 1:1) e `object-position` ajustado por unidade para enquadrar a placa, definido no data.js.
+Restrições de uso (registrar nas pendências):
+- `campoalegre.jpg` é uma captura do Google Street View: NÃO publicar no site (termos do Google). Usar o fallback (fundo amarelo com logo) até o cliente enviar uma foto própria.
+- `coite.jpg` e `teotonio.jpg` mostram o reflexo de uma pessoa no vidro: sugerir ao cliente trocar por foto sem pessoas, ou recortar o enquadramento para evitar o reflexo, e me avisar da decisão.
+- `junqueiro.jpg` mostra só a porta e o adesivo interno, não a fachada: confirmar com o cliente se serve.
+- `arapiraca.jpg` inclui o mascote da marca (tubo de ensaio com laço): pode ser usado, mas avise se ele aparecer cortado no enquadramento. Gerar WebP de até 800 px, qualidade ~75, em /public/img/unidades/<id>.webp, com width, height, alt ("Fachada da Vitalize em <cidade>") e lazy. Foto ausente: fundo amarelo com logo, sem imagem quebrada, e registrar na pendência. Nenhuma foto acima da dobra.
 
 ## Textos e tom
 Popular e acolhedor: frases curtas, linguagem do dia a dia, no estilo da bio do Instagram da rede ("Conforto e praticidade", "Agende pelo WhatsApp"). Nenhum preço, desconto ou promessa de resultado de saúde; nada de "melhor da região" nem comparação com concorrentes. Todo texto criado fica em data.js (ou um bloco único) para o cliente revisar. Idioma pt-BR.
@@ -153,5 +160,5 @@ GitHub + Vercel (Framework: Other, Output Directory: `public`, sem build). `verc
 - Decidir se os outros exames da rede entram no seletor.
 - Lista de profissionais (hoje só as especialidades).
 - ID do GA4 (criar a propriedade, de preferência na conta do cliente).
-- Fotos das 6 fachadas e logo em vetor.
+- Foto própria de Campo Alegre (a atual é do Street View), fotos sem reflexo de pessoas em Coité e Teotônio, foto de fachada de Junqueiro, e logo em vetor.
 - Domínio do cliente.
