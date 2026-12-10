@@ -1,0 +1,167 @@
+/*
+ * Vitalize — ÚNICA fonte de dados do site.
+ * Para trocar unidade, exame, texto ou formato do link do WhatsApp, edite só este arquivo.
+ * Tudo entre [COLCHETES] é pendência: precisa ser confirmado com o cliente.
+ */
+var VITALIZE = {
+  config: {
+    // Enquanto for placeholder (começa com "["), nenhum script do Google carrega.
+    gaMeasurementId: '[ID DO GA4 — A CONFIRMAR]',
+  },
+
+  // Os 20 exames da arte "Quais exames fazer anualmente?", na ordem em que aparecem na mensagem.
+  exames: [
+    { id: 'hemograma', nome: 'Hemograma' },
+    { id: 'potassio-ureia-creatinina', nome: 'Potássio, ureia e creatinina' },
+    { id: 'acido-urico', nome: 'Ácido úrico' },
+    { id: 'tgo-tgp-ggt', nome: 'TGO, TGP e Gama GT' },
+    { id: 'tsh-t4', nome: 'TSH, T4 (total e livre)' },
+    { id: 't3', nome: 'T3 (total e livre)' },
+    { id: 'fsh', nome: 'FSH' },
+    { id: 'lh', nome: 'LH' },
+    { id: 'estradiol', nome: 'Estradiol' },
+    { id: 'testosterona', nome: 'Testosterona' },
+    { id: 'dhea-s', nome: 'DHEA sulfatado' },
+    { id: 'progesterona', nome: 'Progesterona' },
+    { id: 'estrona', nome: 'Estrona' },
+    { id: 'insulina-jejum', nome: 'Insulina de jejum' },
+    { id: 'hemoglobina-glicada', nome: 'Hemoglobina glicada' },
+    { id: 'homocisteina', nome: 'Homocisteína' },
+    { id: 'ferritina', nome: 'Ferritina' },
+    { id: 'vitamina-d', nome: 'Vitamina D' },
+    { id: 'fibrinogenio', nome: 'Fibrinogênio' },
+    { id: 'pcr-us', nome: 'Proteína C reativa ultra-sensível' },
+  ],
+
+  // Cada exame pertence a exatamente um grupo.
+  grupos: [
+    { id: 'geral', nome: 'Check-up geral', exames: ['hemograma', 'potassio-ureia-creatinina', 'acido-urico', 'tgo-tgp-ggt'] },
+    { id: 'tireoide', nome: 'Tireoide', exames: ['tsh-t4', 't3'] },
+    { id: 'hormonios', nome: 'Hormônios', exames: ['fsh', 'lh', 'estradiol', 'testosterona', 'dhea-s', 'progesterona', 'estrona'] },
+    { id: 'glicose', nome: 'Glicose', exames: ['insulina-jejum', 'hemoglobina-glicada', 'homocisteina'] },
+    { id: 'vitaminas', nome: 'Vitaminas e ferro', exames: ['ferritina', 'vitamina-d'] },
+    { id: 'inflamacao', nome: 'Inflamação', exames: ['fibrinogenio', 'pcr-us'] },
+  ],
+
+  /*
+   * WhatsApp de cada unidade:
+   *   modo: 'numero' -> https://api.whatsapp.com/send?phone=<numero>&text=...
+   *   modo: 'link'   -> https://wa.me/message/<codigo>?text=...  (pré-preenchimento NÃO confirmado)
+   *   alternativo: número reserva. Só é usado se ativo: true (e então vale no lugar do modo).
+   * foto.posicao: object-position da foto no card (ajuste fino do enquadramento).
+   */
+  unidades: [
+    {
+      id: 'arapiraca',
+      cidade: 'Arapiraca',
+      rotulo: 'Arapiraca (matriz)',
+      endereco: 'Rua Nossa Senhora de Fátima, 360 · CEP 57300-340',
+      instagram: 'vitalizearapiraca',
+      whatsapp: {
+        modo: 'link',
+        link: 'https://wa.me/message/77SLG6HENYHAH1',
+        numero: null,
+        // Central citado no dossiê como telefone de Arapiraca. NÃO confirmado como WhatsApp: só ativar com aprovação do dono.
+        alternativo: { numero: '5582999265275', ativo: false },
+      },
+      foto: { arquivo: 'img/unidades/arapiraca.webp', posicao: '50% 50%' },
+    },
+    {
+      id: 'coite',
+      cidade: 'Coité do Nóia',
+      rotulo: 'Coité do Nóia',
+      endereco: 'Rua Governador Luís Cavalcante, 106',
+      instagram: 'vitalizecoitedonoia',
+      whatsapp: { modo: 'numero', link: null, numero: '5582988057620', alternativo: null },
+      foto: { arquivo: 'img/unidades/coite.webp', posicao: '50% 50%' },
+    },
+    {
+      id: 'igaci',
+      cidade: 'Igaci',
+      rotulo: 'Igaci',
+      endereco: 'Rua Joaquim Mauricio, 76',
+      instagram: 'vitalizeigaci',
+      whatsapp: { modo: 'numero', link: null, numero: '5582988057848', alternativo: null },
+      foto: { arquivo: 'img/unidades/igaci.webp', posicao: '50% 50%' },
+    },
+    {
+      id: 'junqueiro',
+      cidade: 'Junqueiro',
+      rotulo: 'Junqueiro',
+      endereco: 'Praça Padre Aurélio Góis, 1296, Centro [ENDEREÇO A CONFIRMAR]',
+      instagram: 'vitalizejunqueiro',
+      whatsapp: {
+        modo: 'link',
+        link: 'https://wa.me/message/SLVIKQ4VFRG5J1',
+        numero: null,
+        // Número central: usar se o link curto não pré-preencher a mensagem.
+        alternativo: { numero: '5582999265275', ativo: false },
+      },
+      foto: { arquivo: 'img/unidades/junqueiro.webp', posicao: '50% 50%' },
+    },
+    {
+      id: 'teotonio',
+      cidade: 'Teotônio Vilela',
+      rotulo: 'Teotônio Vilela',
+      endereco: 'Rua Manoelito Bernardino de Oliveira, 281 · CEP 57265-000',
+      instagram: 'vitalizeteotoniovilela',
+      whatsapp: {
+        modo: 'link',
+        link: 'https://wa.me/message/ME6POBQXD3CXG1',
+        numero: null,
+        // Número próprio da unidade: usar se o link curto não pré-preencher a mensagem.
+        alternativo: { numero: '5582982327118', ativo: false },
+      },
+      foto: { arquivo: 'img/unidades/teotonio.webp', posicao: '50% 50%' },
+    },
+    {
+      id: 'campoalegre',
+      cidade: 'Campo Alegre',
+      rotulo: 'Campo Alegre',
+      endereco: 'Rua Monsenhor Hildebrando V. Guimarães, 112',
+      instagram: 'vitalizecampoalegre',
+      whatsapp: { modo: 'numero', link: null, numero: '5582987395438', alternativo: null },
+      foto: { arquivo: 'img/unidades/campoalegre.webp', posicao: '50% 50%' },
+    },
+  ],
+
+  // Modelos de mensagem. {cidade} é trocado pelo nome da cidade da unidade.
+  mensagens: {
+    abertura: 'Olá! Quero agendar na Vitalize de {cidade}.',
+    tituloExames: 'Exames:',
+    checkupCompleto: 'Quero o check-up completo (os 20 exames).',
+    fechamento: 'Pode me passar valores e horários disponíveis?',
+    card: 'Olá! Quero atendimento na Vitalize de {cidade}.',
+  },
+
+  // Todos os textos da página, para o cliente revisar num lugar só.
+  textos: {
+    titulo: 'Escolha sua cidade e fale com a Vitalize no WhatsApp',
+    precisaTitulo: 'O que você precisa?',
+    precisaApoio: 'Toque no que quer fazer. A gente confirma tudo pelo WhatsApp.',
+    checkupBotao: 'Check-up completo',
+    checkupApoio: 'Os 20 exames de sangue do ano',
+    grupoContagem: '{n} de {m} marcados',
+    verDetalhes: 'Ver e ajustar exame por exame',
+    ocultarDetalhes: 'Fechar lista de exames',
+    barraSemUnidade: 'Escolha sua unidade',
+    barraEnviar: 'Enviar no WhatsApp',
+    barraNenhumExame: 'Nenhum exame marcado',
+    barraUmExame: '1 exame marcado',
+    barraVariosExames: '{n} exames marcados',
+    unidadesTitulo: 'Nossas unidades',
+    cardWhatsApp: 'Chamar no WhatsApp',
+    cardInstagram: 'Ver no Instagram',
+    fotoAlt: 'Fachada da Vitalize em {cidade}',
+    logoAlt: 'Vitalize Clínica e Laboratório',
+    clinicaTitulo: 'Clínica com profissionais',
+    clinicaApoio: 'Atendimento com especialistas, com agenda que alterna entre as unidades. Pergunte no WhatsApp quando tem na sua cidade.',
+    especialidades: ['Clínico geral', 'Pediatria', 'Dermatologia', 'Nutrição', 'Psicologia'],
+    profissionais: '[LISTA DE PROFISSIONAIS — A CONFIRMAR]',
+    examesClinica: ['Eletrocardiograma', 'Holter e MAPA 24h', 'Espirometria', 'Ultrassonografias', 'Citologia'],
+    coletaDomiciliar: 'Também fazemos coleta em casa. Chame no WhatsApp para combinar.',
+    rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
+  },
+};
+
+if (typeof module !== 'undefined' && module.exports) module.exports = VITALIZE;
