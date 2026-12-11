@@ -226,6 +226,27 @@
     return n;
   }
 
+  // Ícones simples (traço) dos grupos de exames. Decorativos: o nome do grupo vem do data.js.
+  var ICONES = {
+    geral: 'M12 3.5c-3 4-6 7.4-6 10.9a6 6 0 0 0 12 0c0-3.5-3-6.9-6-10.9Z',
+    tireoide: 'M12 6.5v11M12 9.5C10.4 6 5 6 5 10.5S8.6 18 12 15M12 9.5C13.6 6 19 6 19 10.5S15.4 18 12 15',
+    hormonios: 'M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5ZM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z',
+    glicose: 'M4.5 8 12 4l7.5 4v8L12 20l-7.5-4ZM4.5 8 12 12l7.5-4M12 12v8',
+    vitaminas: 'M9.2 19.6a4.1 4.1 0 0 1-5.8-5.8l6.4-6.4a4.1 4.1 0 0 1 5.8 5.8ZM6.6 10.6l5.8 5.8M17.5 3.5v4M15.5 5.5h4',
+    inflamacao: 'M12 3.5c.6 3.3 5.5 5.2 5.5 10.2a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4 2.4-5 .1 2.2 1 3.4 2.3 3.6-.5-3.2.1-6 .8-8.8Z',
+  };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function icone(id) {
+    var svg = doc.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '26'); svg.setAttribute('height', '26');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'grupo__icone');
+    var path = doc.createElementNS(SVGNS, 'path');
+    path.setAttribute('d', ICONES[id] || ''); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function linkExterno(classe, href, texto, extra) {
     return el('a', Object.assign({ classe: classe, href: href, rel: 'noopener', target: '_blank', texto: texto }, extra || {}));
   }
@@ -242,10 +263,20 @@
     })]);
   }
 
+  // Ações de uma unidade (card e painel): WhatsApp com mensagem genérica, mapa e Instagram.
+  function acoesUnidade(u, classe) {
+    return el('div', { classe: classe }, [
+      linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp),
+      linkExterno('botao botao--linha botao--mapa', buildMapsUrl(u), T.comoChegar),
+      linkExterno('link-insta', instagramUrl(u), T.instagramCurto, { 'aria-label': T.cardInstagram + ' @' + u.instagram }),
+    ]);
+  }
+
   // Monta a estrutura UMA vez a partir do data.js. Depois só render() mexe em atributos e textos.
   function montar() {
     $$('[data-t]').forEach(function (n) { n.textContent = T[n.getAttribute('data-t')]; });
     $$('[data-alt]').forEach(function (n) { n.alt = T[n.getAttribute('data-alt')]; });
+    $$('[data-t-aria]').forEach(function (n) { n.setAttribute('aria-label', T[n.getAttribute('data-t-aria')]); });
 
     var cidades = $('[data-slot="cidades"]');
     DATA.unidades.forEach(function (u) {
@@ -273,6 +304,7 @@
           el('span', { classe: 'grupo__nome', texto: g.nome }),
           el('span', { classe: 'grupo__contagem', 'data-contagem': g.id }),
         ]),
+        icone(g.id),
       ]));
       lista.appendChild(el('fieldset', {}, [el('legend', { texto: g.nome })].concat(g.exames.map(function (id) {
         return el('label', { classe: 'exame' }, [
@@ -291,11 +323,7 @@
           el('h3', { classe: 'card__nome', texto: u.rotulo }),
           el('p', { classe: 'card__endereco', texto: u.endereco }),
         ]),
-        el('div', { classe: 'card__acoes' }, [
-          linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp),
-          linkExterno('botao botao--linha', buildMapsUrl(u), T.comoChegar),
-          linkExterno('link-insta', instagramUrl(u), '@' + u.instagram, { 'aria-label': T.cardInstagram + ' @' + u.instagram }),
-        ]),
+        acoesUnidade(u, 'card__acoes'),
       ]));
     });
 
@@ -322,11 +350,7 @@
       el('p', { classe: 'painel__nome', texto: u.rotulo }),
       el('p', { classe: 'painel__endereco', texto: u.endereco }),
     ]));
-    corpo.appendChild(el('div', { classe: 'painel__acoes' }, [
-      linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp),
-      linkExterno('botao botao--linha', buildMapsUrl(u), T.comoChegar),
-      linkExterno('link-insta', instagramUrl(u), '@' + u.instagram, { 'aria-label': T.cardInstagram + ' @' + u.instagram }),
-    ]));
+    corpo.appendChild(acoesUnidade(u, 'painel__acoes'));
   }
 
   function pressed(marcados, total) {
@@ -365,6 +389,10 @@
     $$('[data-card]').forEach(function (c) {
       c.classList.toggle('card--ativo', c.getAttribute('data-card') === state.unidadeId);
     });
+    if (state.unidadeId !== unidadeAnterior) {
+      unidadeAnterior = state.unidadeId;
+      if (state.unidadeId) irParaCard(DATA.unidades.indexOf(getUnidade(state.unidadeId)), false);
+    }
 
     var n = v.totalMarcados;
     $('[data-slot="barra-unidade"]').textContent = v.unidade ? fmt(T.barraPara, { cidade: v.unidade.cidade }) : T.barraSemUnidadeApoio;
@@ -373,10 +401,38 @@
 
     var botao = $('[data-slot="barra-botao"]');
     botao.href = v.hrefBarra;
-    botao.textContent = v.unidade ? T.barraEnviar : T.barraSemUnidade;
+    $('[data-slot="barra-texto"]').textContent = v.unidade ? T.barraEnviar : T.barraSemUnidade;
     botao.setAttribute('data-estado', v.unidade ? 'pronto' : 'sem-unidade');
     if (v.unidade) { botao.setAttribute('target', '_blank'); botao.setAttribute('rel', 'noopener'); }
     else { botao.removeAttribute('target'); botao.removeAttribute('rel'); }
+  }
+
+  // ---------- Carrossel das unidades (só no celular; no desktop vira grade) ----------
+  var unidadeAnterior = null;
+  function cardsEl() { return $('[data-slot="cards"]'); }
+  function emCarrossel() { var c = cardsEl(); return c.scrollWidth > c.clientWidth + 4; }
+  function indiceAtual() {
+    var c = cardsEl(), itens = c.children, melhor = 0, menor = Infinity;
+    for (var i = 0; i < itens.length; i++) {
+      var d = Math.abs(itens[i].offsetLeft - c.offsetLeft - c.scrollLeft - parseFloat(getComputedStyle(c).scrollPaddingLeft || 0));
+      if (d < menor) { menor = d; melhor = i; }
+    }
+    return melhor;
+  }
+  function irParaCard(i, suave) {
+    var c = cardsEl(), item = c.children[Math.max(0, Math.min(i, c.children.length - 1))];
+    if (!item || !emCarrossel()) return;
+    var reduzir = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    c.scrollTo({ left: item.offsetLeft - c.offsetLeft - parseFloat(getComputedStyle(c).scrollPaddingLeft || 0), behavior: suave && !reduzir ? 'smooth' : 'auto' });
+  }
+  function atualizarCarrossel() {
+    var mostrar = emCarrossel();
+    $('[data-slot="carrossel"]').hidden = !mostrar;
+    if (!mostrar) return;
+    var i = indiceAtual(), n = DATA.unidades.length;
+    $('[data-slot="contador"]').textContent = fmt(T.contadorCards, { n: i + 1, m: n });
+    $('[data-action="anterior"]').disabled = i === 0;
+    $('[data-action="proxima"]').disabled = i === n - 1;
   }
 
   function setState(novo) {
@@ -397,7 +453,7 @@
   // Depois de escolher por lista ou localização, traz o painel para a vista (as cidades ficam acima).
   function mostrarPainel() {
     var p = $('[data-slot="painel"]');
-    if (!p.hidden) p.scrollIntoView({ block: 'start' });
+    if (!p.hidden) p.scrollIntoView({ block: 'nearest' });
   }
 
   function onClick(ev) {
@@ -405,11 +461,13 @@
     if (!alvo) return;
     var id = alvo.getAttribute('data-id');
     switch (alvo.getAttribute('data-action')) {
-      case 'unidade': setState(acoes.selecionarUnidade(state, id)); break;
+      case 'unidade': setState(acoes.selecionarUnidade(state, id)); mostrarPainel(); break;
       case 'localizacao': pedirLocalizacao(); break;
       case 'grupo': setState(acoes.alternarGrupo(state, id)); break;
       case 'checkup': setState(acoes.alternarCheckup(state)); break;
       case 'lista': setState(acoes.alternarLista(state)); break;
+      case 'anterior': irParaCard(indiceAtual() - 1, true); break;
+      case 'proxima': irParaCard(indiceAtual() + 1, true); break;
     }
   }
 
@@ -440,6 +498,14 @@
   montar();
   render();
   reservarEspaco();
+  atualizarCarrossel();
+  var agendado = false;
+  cardsEl().addEventListener('scroll', function () {
+    if (agendado) return;
+    agendado = true;
+    (root.requestAnimationFrame || setTimeout)(function () { agendado = false; atualizarCarrossel(); });
+  }, { passive: true });
+  root.addEventListener('resize', atualizarCarrossel);
   doc.addEventListener('click', onClick);
   doc.addEventListener('change', onChange);
   $('[data-slot="barra-botao"]').addEventListener('click', onBarra);

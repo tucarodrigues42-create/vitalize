@@ -26,7 +26,7 @@
     <div class="topo__inner">
       <img class="topo__logo" src="img/logo-vitalize.webp" srcset="img/logo-vitalize.webp 1x, img/logo-vitalize@2x.webp 2x" width="240" height="61" alt="" data-alt="logoAlt" fetchpriority="high">
       <h1 class="topo__titulo" id="titulo-unidade" data-t="titulo"></h1>
-      <p class="topo__apoio" data-t="unidadeApoio"></p>
+      <p class="topo__apoio"><span class="passo" aria-hidden="true">1</span><span data-t="unidadeApoio"></span></p>
       <div class="cidades" role="group" aria-labelledby="titulo-unidade" data-slot="cidades"></div>
 
       <div class="outra">
@@ -52,7 +52,7 @@
   <main>
     <section class="secao secao--exames" aria-labelledby="titulo-precisa">
       <div class="secao__inner">
-        <h2 class="secao__titulo" id="titulo-precisa" data-t="precisaTitulo"></h2>
+        <h2 class="secao__titulo secao__titulo--passo" id="titulo-precisa"><span class="passo" aria-hidden="true">2</span><span data-t="precisaTitulo"></span></h2>
         <p class="secao__apoio" data-t="precisaApoio"></p>
 
         <button type="button" class="checkup" data-action="checkup" aria-pressed="false">
@@ -74,7 +74,16 @@
       <div class="secao__inner secao__inner--largo">
         <h2 class="secao__titulo" id="titulo-unidades" data-t="unidadesTitulo"></h2>
         <p class="secao__apoio" data-t="unidadesApoio"></p>
-        <ul class="cards" data-slot="cards"></ul>
+        <ul class="cards" data-slot="cards" aria-label="Unidades"></ul>
+        <div class="carrossel" data-slot="carrossel">
+          <button type="button" class="seta" data-action="anterior" data-t-aria="unidadeAnterior">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="carrossel__contador" data-slot="contador"></p>
+          <button type="button" class="seta" data-action="proxima" data-t-aria="proximaUnidade">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -108,7 +117,7 @@
         <strong class="barra__unidade" data-slot="barra-unidade"></strong>
         <span class="barra__contagem" data-slot="barra-contagem"></span>
       </p>
-      <a class="barra__botao" data-slot="barra-botao" href="#unidade"></a>
+      <a class="barra__botao" data-slot="barra-botao" href="#unidade"><span class="barra__icone" aria-hidden="true"></span><span data-slot="barra-texto"></span></a>
     </div>
   </div>
 
