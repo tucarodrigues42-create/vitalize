@@ -1,7 +1,7 @@
 // Coerência do estado: grupos, exames e "Check-up completo". Rodar: node tests/estado.test.js
 'use strict';
 const assert = require('assert');
-const { DATA, createState, acoes, derivar } = require('../public/app.js');
+const { DATA, createState, acoes, derivar, unidadeMaisPerto, buildMapsUrl } = require('../public/app.js');
 
 let falhas = 0;
 function teste(nome, fn) {
@@ -78,12 +78,15 @@ teste('1000 ações aleatórias mantêm tudo coerente', () => {
   let seed = 42;
   const rnd = (n) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % n);
   for (let i = 0; i < 1000; i++) {
-    const r = rnd(5);
+    const r = rnd(8);
     if (r === 0) s = acoes.alternarExame(s, ids[rnd(ids.length)]);
     else if (r === 1) s = acoes.alternarGrupo(s, DATA.grupos[rnd(6)].id);
     else if (r === 2) s = acoes.alternarCheckup(s);
     else if (r === 3) s = acoes.selecionarUnidade(s, DATA.unidades[rnd(6)].id);
-    else s = acoes.alternarLista(s);
+    else if (r === 4) s = acoes.alternarLista(s);
+    else if (r === 5) s = acoes.escolherVizinha(s, DATA.cidadesVizinhas[rnd(DATA.cidadesVizinhas.length)].nome);
+    else if (r === 6) s = acoes.localizacaoObtida(s, -9.4 - rnd(100) / 100, -36 - rnd(100) / 100);
+    else s = acoes.buscarLocalizacao(s);
     confere(s);
   }
 });
@@ -93,6 +96,65 @@ teste('estado anterior nunca é alterado (ações puras)', () => {
   acoes.alternarCheckup(s0);
   acoes.selecionarUnidade(s0, 'igaci');
   assert.deepStrictEqual(s0, createState());
+});
+
+// ---------- Unidade mais perto ----------
+
+teste('cidades vizinhas: nomes únicos, apontam para unidades que existem e não repetem as 6 cidades', () => {
+  const nomes = DATA.cidadesVizinhas.map((v) => v.nome);
+  assert.strictEqual(new Set(nomes).size, nomes.length);
+  for (const v of DATA.cidadesVizinhas) {
+    assert.ok(DATA.unidades.some((u) => u.id === v.unidade), v.nome);
+    assert.ok(!DATA.unidades.some((u) => u.cidade === v.nome), v.nome);
+  }
+});
+
+teste('cidade vizinha escolhe a unidade do data.js e o painel diz de onde', () => {
+  const s = acoes.escolherVizinha(createState(), 'Taquarana');
+  const v = confere(s);
+  assert.strictEqual(s.unidadeId, 'coite');
+  assert.strictEqual(v.painelTitulo, 'Unidade mais perto de Taquarana');
+  assert.strictEqual(v.vizinhaEscolhida, 'Taquarana');
+  assert.strictEqual(acoes.escolherVizinha(s, 'Maceió'), s, 'cidade fora da lista não muda nada');
+});
+
+teste('localização no centro de cada cidade da rede escolhe a própria unidade', () => {
+  for (const u of DATA.unidades) assert.strictEqual(unidadeMaisPerto(u.coordenadas.lat, u.coordenadas.lon).unidade.id, u.id);
+});
+
+teste('localização: buscando, obtida (perto e longe) e erro', () => {
+  let s = acoes.buscarLocalizacao(createState());
+  assert.ok(confere(s).buscando);
+  // Palmeira dos Índios (IBGE): mais perto de Igaci
+  s = acoes.localizacaoObtida(s, -9.40568, -36.6328);
+  let v = confere(s);
+  assert.strictEqual(s.unidadeId, 'igaci');
+  assert.strictEqual(v.painelTitulo, 'Unidade mais perto de você');
+  assert.strictEqual(v.avisoLocalizacao, '');
+  // Maceió: longe (~80 km), mostra a mais perto com aviso
+  s = acoes.localizacaoObtida(s, -9.66599, -35.735);
+  v = confere(s);
+  assert.ok(v.avisoLocalizacao.includes('longe'));
+  s = acoes.localizacaoFalhou(acoes.buscarLocalizacao(s));
+  assert.ok(confere(s).avisoLocalizacao.startsWith('Não deu'));
+  assert.ok(s.unidadeId, 'falha não apaga a unidade já escolhida');
+});
+
+teste('tocar numa cidade depois da vizinha volta ao título "Sua unidade"', () => {
+  const s = acoes.selecionarUnidade(acoes.escolherVizinha(createState(), 'Anadia'), 'igaci');
+  const v = confere(s);
+  assert.strictEqual(v.painelTitulo, 'Sua unidade');
+  assert.strictEqual(v.vizinhaEscolhida, '');
+});
+
+teste('Como chegar: Google Maps com o endereço do data.js, sem placeholder', () => {
+  for (const u of DATA.unidades) {
+    const url = new URL(buildMapsUrl(u));
+    assert.strictEqual(url.origin + url.pathname, 'https://www.google.com/maps/search/');
+    const q = url.searchParams.get('query');
+    assert.ok(q.includes(u.cidade + ' - AL'), u.id);
+    assert.ok(!/[\[\]·]/.test(q), u.id);
+  }
 });
 
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes de estado passaram.');
