@@ -30,3 +30,11 @@ O README completo (como rodar, editar unidades e exames, trocar o formato do lin
 - Hierarquia: o envio com exames (barra) é a única ação amarela cheia no topo; no painel "Sua unidade" o WhatsApp vira botão de contorno.
 - Deslize: no celular as unidades viram carrossel com encaixe (setas e contador "N de 6"); escolher uma unidade leva o carrossel até ela e rola a página até o painel.
 - Movimento só em resposta a toque: botão afunda ao tocar, painel e lista entram com fade curto, botão da barra "acende" uma vez quando a unidade é escolhida. Tudo desligado em `prefers-reduced-motion`.
+
+## Etapa 3, cache e fotos leves (11/12/2026)
+- Aviso de cookies dentro da barra fixa (acima do botão), com Aceitar e Recusar; a escolha fica em localStorage (`vitalize-cookies`). Botão "Preferências de cookies" no rodapé reabre o aviso.
+- O gtag.js só carrega depois do aceite e só se `gaMeasurementId` em data.js tiver o formato `G-XXXX`. Com o placeholder atual, nenhum aviso aparece e nenhum script externo carrega.
+- Eventos via `track()`: `unit_selected` (unit_id), `checkup_complete_click` (unit_id), `whatsapp_click` (unit_id, exam_count, origem barra/card). Nunca nomes de exames (há teste para isso).
+- Cache (vercel.json): fontes 1 ano imutáveis; imagens 1 dia com stale-while-revalidate de 7 dias (os nomes não mudam quando a foto for trocada); HTML, JS e CSS sempre revalidados.
+- Fotos: versão de 240 px (6 a 9 KB) para os cards, com `srcset` para a de 800 px em telas densas.
+- Removido o `noindex`: a página pode aparecer no Google quando estiver no ar.
