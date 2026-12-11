@@ -23,6 +23,8 @@
   <script src="app.js"></script>
 </head>
 <body>
+  <!-- Barrinha de progresso: unidade, exames, WhatsApp. Decorativa: a barra de baixo já diz o estado. -->
+  <div class="progresso" data-slot="progresso" aria-hidden="true"></div>
   <!-- Todos os textos e dados vêm de data.js. Este arquivo é só a estrutura. -->
   <header class="topo" id="unidade">
     <div class="topo__inner">
@@ -67,6 +69,12 @@
 
         <div class="grupos" data-slot="grupos"></div>
 
+        <section class="preparo" data-slot="preparo" aria-labelledby="preparo-titulo" hidden>
+          <h3 class="preparo__titulo" id="preparo-titulo" data-t="preparoTitulo"></h3>
+          <ul class="preparo__lista" data-slot="preparo-lista"></ul>
+          <p class="preparo__apoio" data-t="preparoApoio"></p>
+        </section>
+
         <button type="button" class="detalhes-toggle" data-action="lista" aria-expanded="false" aria-controls="lista-exames"></button>
         <div class="lista" id="lista-exames" data-slot="lista" hidden></div>
       </div>
@@ -89,6 +97,13 @@
       </div>
     </section>
 
+    <section class="secao secao--porque" aria-labelledby="titulo-porque">
+      <div class="secao__inner">
+        <h2 class="secao__titulo" id="titulo-porque" data-t="porqueTitulo"></h2>
+        <ul class="porque" data-slot="porque"></ul>
+      </div>
+    </section>
+
     <section class="secao secao--clinica" aria-labelledby="titulo-clinica">
       <div class="secao__inner">
         <h2 class="secao__titulo" id="titulo-clinica" data-t="clinicaTitulo"></h2>
@@ -102,6 +117,13 @@
           <h3 class="clinica__sub" data-t="coletaTitulo"></h3>
           <p data-t="coletaDomiciliar"></p>
         </div>
+      </div>
+    </section>
+
+    <section class="secao secao--faq" aria-labelledby="titulo-faq">
+      <div class="secao__inner">
+        <h2 class="secao__titulo" id="titulo-faq" data-t="faqTitulo"></h2>
+        <div class="faq" data-slot="faq"></div>
       </div>
     </section>
   </main>

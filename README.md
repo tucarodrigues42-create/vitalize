@@ -43,3 +43,12 @@ O README completo (como rodar, editar unidades e exames, trocar o formato do lin
 - `data.js` e `app.js` vão no `<head>` e a página chama `VitalizeIniciar()` no fim do `<body>`: tudo é montado antes da primeira pintura, então nada "pula" na tela (CLS caiu de 0,81 para 0). Se a chamada faltar, o app inicia sozinho no DOMContentLoaded.
 - Card sem foto usa um logo de 120 px (`logo-vitalize-120.webp`, 2,7 KB).
 - Lighthouse celular, local: desempenho 76 → 100, acessibilidade 95 → 100 (corrigido `aria-pressed="null"` nos botões de cidade).
+
+## Animações, bento e ajuda antes do contato (11/12/2026)
+Pedidos do dono (tópicos 1, 2, 3 e 5 da lista de ideias; prova social ficou de fora).
+- **Rolagem:** blocos abaixo da dobra aparecem com fade e sobem um pouco; a foto de cada card faz um zoom suave ao entrar. Nada que já está na tela na abertura fica escondido (CLS segue 0). Barrinha de 3 passos no topo (unidade, exames, WhatsApp), decorativa.
+- **Transições:** a cidade tocada "cresce" até virar o painel Sua unidade; ao marcar exames, um "+N" voa até o contador da barra; trocar de unidade com o painel aberto desliza foto e endereço para o lado.
+- **Bento:** grupos ordenados e dimensionados pela quantidade de exames (não há dado de "mais procurados"): Hormônios grande, com a lista dos exames; Check-up geral e Glicose médios. O último bloco é "Não sabe qual exame?". Novo bloco "Por que a Vitalize" só com fatos já confirmados. Na grade das unidades, a unidade escolhida (ou a matriz) vira o card em destaque, primeiro da lista e com foto grande.
+- **Ajuda:** perguntas frequentes (details/summary), preparo dos exames marcados (texto por exame em `data.js > preparo.porExame`) e "Não sabe qual exame?", que abre o WhatsApp da unidade com a pergunta pronta (evento `whatsapp_click` com origem `duvida`, sem nomes de exames).
+- Tudo desligado com `prefers-reduced-motion`. Lighthouse celular local: 100 / 100 / 100 / 100.
+- Novas pendências: instruções de preparo por exame; respostas de jejum e pedido médico; horários (já pendente).

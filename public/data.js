@@ -170,6 +170,17 @@ var VITALIZE = {
     checkupCompleto: 'Quero o check-up completo (os 20 exames).',
     fechamento: 'Pode me passar valores e horários disponíveis?',
     card: 'Olá! Quero atendimento na Vitalize de {cidade}.',
+    // Botão "Não sabe qual exame?": abre o WhatsApp da unidade com esta pergunta.
+    duvida: 'Olá! Quero agendar na Vitalize de {cidade}, mas não sei quais exames fazer. Pode me ajudar?',
+  },
+
+  // Preparo que aparece quando a pessoa marca exames.
+  // Para cada exame com instrução confirmada pelo laboratório, preencha porExame, por exemplo:
+  //   porExame: { 'insulina-jejum': 'Jejum de X horas.' }
+  // Exame sem instrução mostra o texto "padrao" (hoje uma pendência).
+  preparo: {
+    padrao: '[INSTRUÇÕES DE PREPARO — A CONFIRMAR COM O LABORATÓRIO]',
+    porExame: {},
   },
 
   // Todos os textos da página, para o cliente revisar num lugar só.
@@ -228,6 +239,37 @@ var VITALIZE = {
     cookiesRecusar: 'Recusar',
     cookiesPreferencias: 'Preferências de cookies',
     rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
+
+    // Barrinha de progresso no topo (decorativa; a barra de baixo já diz o estado).
+    progresso: ['Unidade', 'Exames', 'WhatsApp'],
+
+    // "Não sabe qual exame?"
+    duvidaTitulo: 'Não sabe qual exame?',
+    duvidaTexto: 'Pergunte no WhatsApp',
+    duvidaSemUnidade: 'Escolha sua unidade primeiro',
+
+    // Preparo dos exames marcados
+    preparoTitulo: 'Preparo dos exames marcados',
+    preparoApoio: 'Na dúvida, pergunte no WhatsApp antes de ir.',
+
+    // "Por que a Vitalize": só fatos confirmados. {n} e {cidades} vêm da lista de unidades.
+    porqueTitulo: 'Por que a Vitalize',
+    porque: [
+      { titulo: '{n} unidades no Agreste', texto: '{cidades}.' },
+      { titulo: 'Exames e consultas', texto: 'Laboratório para exames de sangue e clínica com especialistas.' },
+      { titulo: 'Tudo pelo WhatsApp', texto: 'Escolha a unidade, marque os exames e mande a mensagem pronta.' },
+      { titulo: 'Coleta em casa', texto: 'Chame no WhatsApp para combinar.' },
+      { titulo: 'Segunda a sábado', texto: '[HORÁRIOS POR UNIDADE — A CONFIRMAR]' },
+    ],
+
+    // Perguntas frequentes. Respostas entre colchetes precisam ser confirmadas com o cliente.
+    faqTitulo: 'Perguntas frequentes',
+    faq: [
+      { pergunta: 'Precisa de jejum?', resposta: 'Depende do exame. [JEJUM POR EXAME — A CONFIRMAR COM O LABORATÓRIO]' },
+      { pergunta: 'Qual o horário de atendimento?', resposta: 'De segunda a sábado. [HORÁRIOS POR UNIDADE — A CONFIRMAR]' },
+      { pergunta: 'Preciso de pedido médico?', resposta: '[PEDIDO MÉDICO — A CONFIRMAR COM O CLIENTE]' },
+      { pergunta: 'Vocês fazem coleta em casa?', resposta: 'Sim. Chame no WhatsApp para combinar.' },
+    ],
   },
 };
 

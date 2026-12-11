@@ -130,6 +130,8 @@
       }),
       // Sem unidade não existe link de WhatsApp: a barra aponta para a seleção.
       hrefBarra: unidade ? buildWhatsAppUrl(unidade, buildMessage(unidade, s.exames)) : '#unidade',
+      hrefDuvida: unidade ? buildWhatsAppUrl(unidade, buildDuvidaMessage(unidade)) : '#unidade',
+      preparo: preparoDe(s.exames),
       listaAberta: s.listaAberta,
     };
   }
@@ -156,6 +158,26 @@
 
   function buildCardMessage(unidade) {
     return comCidade(DATA.mensagens.card, unidade);
+  }
+
+  function buildDuvidaMessage(unidade) {
+    return comCidade(DATA.mensagens.duvida, unidade);
+  }
+
+  // Preparo dos exames marcados: os que têm instrução no data.js aparecem um a um;
+  // os que não têm são cobertos por UMA linha com o texto padrão (pendência).
+  function preparoDe(exameIds) {
+    var ids = normalizarExames(exameIds || []);
+    var por = (DATA.preparo && DATA.preparo.porExame) || {};
+    var itens = ids.filter(function (id) { return por[id]; })
+      .map(function (id) { return { nome: achar(DATA.exames, 'id', id).nome, texto: por[id] }; });
+    var semInstrucao = ids.some(function (id) { return !por[id]; });
+    return { mostrar: ids.length > 0, itens: itens, padrao: semInstrucao ? DATA.preparo.padrao : '' };
+  }
+
+  // Tamanho do bloco do grupo no bento: sem dado de procura, o critério é a quantidade de exames.
+  function tamanhoGrupo(g) {
+    return g.exames.length >= 5 ? 'grande' : g.exames.length >= 3 ? 'medio' : 'pequeno';
   }
 
   // ---------- URL do WhatsApp: ÚNICO lugar onde ela é montada ----------
@@ -209,6 +231,9 @@
     unidadeMaisPerto: unidadeMaisPerto,
     buildMessage: buildMessage,
     buildCardMessage: buildCardMessage,
+    buildDuvidaMessage: buildDuvidaMessage,
+    preparoDe: preparoDe,
+    tamanhoGrupo: tamanhoGrupo,
     buildWhatsAppUrl: buildWhatsAppUrl,
     buildMapsUrl: buildMapsUrl,
   };
@@ -315,15 +340,25 @@
 
     var grupos = $('[data-slot="grupos"]');
     var lista = $('[data-slot="lista"]');
-    DATA.grupos.forEach(function (g) {
-      grupos.appendChild(el('button', { type: 'button', classe: 'grupo', 'data-action': 'grupo', 'data-id': g.id, 'aria-pressed': 'false' }, [
+    // Bento: os grupos com mais exames ficam maiores e vêm primeiro (a lista detalhada segue a ordem do data.js).
+    var porTamanho = DATA.grupos.slice().sort(function (a, b) { return b.exames.length - a.exames.length; });
+    porTamanho.forEach(function (g) {
+      var tam = tamanhoGrupo(g);
+      grupos.appendChild(el('button', { type: 'button', classe: 'grupo grupo--' + tam, 'data-action': 'grupo', 'data-id': g.id, 'aria-pressed': 'false' }, [
         el('span', { classe: 'marca', 'aria-hidden': 'true' }),
         el('span', {}, [
           el('span', { classe: 'grupo__nome', texto: g.nome }),
           el('span', { classe: 'grupo__contagem', 'data-contagem': g.id }),
+          tam === 'grande' ? el('span', { classe: 'grupo__exames', texto: g.exames.map(function (id) { return achar(DATA.exames, 'id', id).nome; }).join(' · ') }) : null,
         ]),
         icone(g.id),
       ]));
+    });
+    grupos.appendChild(el('a', { classe: 'duvida', 'data-slot': 'duvida', 'data-action': 'duvida', href: '#unidade' }, [
+      el('span', { classe: 'duvida__titulo', texto: T.duvidaTitulo }),
+      el('span', { classe: 'duvida__texto', 'data-slot': 'duvida-texto' }),
+    ]));
+    DATA.grupos.forEach(function (g) {
       lista.appendChild(el('fieldset', {}, [el('legend', { texto: g.nome })].concat(g.exames.map(function (id) {
         return el('label', { classe: 'exame' }, [
           el('input', { type: 'checkbox', 'data-action': 'exame', 'data-id': id }),
@@ -349,6 +384,30 @@
       var ul = $('[data-slot="' + par[0] + '"]');
       par[1].forEach(function (t) { ul.appendChild(el('li', { texto: t })); });
     });
+
+    var cidadesTexto = DATA.unidades.map(function (u) { return u.cidade; });
+    cidadesTexto = cidadesTexto.slice(0, -1).join(', ') + ' e ' + cidadesTexto[cidadesTexto.length - 1];
+    var porque = $('[data-slot="porque"]');
+    T.porque.forEach(function (item, i) {
+      var vars = { n: DATA.unidades.length, cidades: cidadesTexto };
+      porque.appendChild(el('li', { classe: 'porque__item' + (i === 0 ? ' porque__item--grande' : '') }, [
+        el('h3', { classe: 'porque__titulo', texto: fmt(item.titulo, vars) }),
+        el('p', { classe: 'porque__texto', texto: fmt(item.texto, vars) }),
+      ]));
+    });
+
+    var faq = $('[data-slot="faq"]');
+    T.faq.forEach(function (item) {
+      faq.appendChild(el('details', { classe: 'faq__item' }, [
+        el('summary', { classe: 'faq__pergunta', texto: item.pergunta }),
+        el('p', { classe: 'faq__resposta', texto: item.resposta }),
+      ]));
+    });
+
+    var progresso = $('[data-slot="progresso"]');
+    T.progresso.forEach(function (rotulo, i) {
+      progresso.appendChild(el('span', { classe: 'progresso__passo', 'data-passo': String(i), title: rotulo }));
+    });
   }
 
   // Painel "Sua unidade": redesenhado só quando a unidade muda (tem imagem).
@@ -359,6 +418,7 @@
     if (!v.unidade) { painelDe = null; return; }
     $('[data-slot="painel-titulo"]').textContent = v.painelTitulo;
     if (painelDe === v.unidade.id) return;
+    var anterior = painelDe;
     painelDe = v.unidade.id;
     var u = v.unidade;
     var corpo = $('[data-slot="painel-corpo"]');
@@ -369,6 +429,11 @@
       el('p', { classe: 'painel__endereco', texto: u.endereco }),
     ]));
     corpo.appendChild(acoesUnidade(u, 'painel__acoes'));
+    // Troca de unidade com o painel já aberto: foto e endereço deslizam do lado da unidade nova.
+    if (anterior) {
+      var lado = DATA.unidades.indexOf(u) > DATA.unidades.indexOf(getUnidade(anterior)) ? 1 : -1;
+      animar(corpo, [{ transform: 'translateX(' + (28 * lado) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260);
+    }
   }
 
   function pressed(marcados, total) {
@@ -409,8 +474,27 @@
     });
     if (state.unidadeId !== unidadeAnterior) {
       unidadeAnterior = state.unidadeId;
-      if (state.unidadeId) irParaCard(DATA.unidades.indexOf(getUnidade(state.unidadeId)), false);
+      destacarCard(state.unidadeId || DATA.unidades[0].id);
+      if (state.unidadeId) irParaCard(0, false);
     }
+
+    var duvida = $('[data-slot="duvida"]');
+    duvida.href = v.hrefDuvida;
+    $('[data-slot="duvida-texto"]').textContent = v.unidade ? T.duvidaTexto : T.duvidaSemUnidade;
+    if (v.unidade) { duvida.setAttribute('target', '_blank'); duvida.setAttribute('rel', 'noopener'); }
+    else { duvida.removeAttribute('target'); duvida.removeAttribute('rel'); }
+
+    var prep = $('[data-slot="preparo"]');
+    prep.hidden = !v.preparo.mostrar;
+    var ulPrep = $('[data-slot="preparo-lista"]');
+    ulPrep.textContent = '';
+    v.preparo.itens.forEach(function (it) {
+      ulPrep.appendChild(el('li', {}, [el('strong', { texto: it.nome + ': ' }), doc.createTextNode(it.texto)]));
+    });
+    if (v.preparo.padrao) ulPrep.appendChild(el('li', { classe: 'pendencia', texto: v.preparo.padrao }));
+
+    var passos = [!!v.unidade, v.totalMarcados > 0, enviou];
+    $$('.progresso__passo').forEach(function (p, i) { p.classList.toggle('progresso__passo--feito', passos[i]); });
 
     var n = v.totalMarcados;
     $('[data-slot="barra-unidade"]').textContent = v.unidade ? fmt(T.barraPara, { cidade: v.unidade.cidade }) : T.barraSemUnidadeApoio;
@@ -423,6 +507,82 @@
     botao.setAttribute('data-estado', v.unidade ? 'pronto' : 'sem-unidade');
     if (v.unidade) { botao.setAttribute('target', '_blank'); botao.setAttribute('rel', 'noopener'); }
     else { botao.removeAttribute('target'); botao.removeAttribute('rel'); }
+  }
+
+  // ---------- Movimento: só com Web Animations e nunca em prefers-reduced-motion ----------
+  var enviou = false; // a pessoa já tocou em algum botão de WhatsApp (terceiro passo da barrinha)
+  function reduzirMovimento() {
+    return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function animar(alvo, quadros, duracao) {
+    if (!alvo || !alvo.animate || reduzirMovimento()) return null;
+    return alvo.animate(quadros, { duration: duracao, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+
+  // O card da unidade escolhida (ou da matriz) vira o destaque: primeiro da lista e com foto grande na grade.
+  function destacarCard(id) {
+    var lista = cardsEl();
+    var alvo = lista.querySelector('[data-card="' + id + '"]');
+    if (!alvo) return;
+    var ordem = [alvo].concat(DATA.unidades.filter(function (u) { return u.id !== id; })
+      .map(function (u) { return lista.querySelector('[data-card="' + u.id + '"]'); }));
+    ordem.forEach(function (c) {
+      c.classList.toggle('card--destaque', c === alvo);
+      var img = c.querySelector('.card__foto img[srcset]');
+      if (img) img.setAttribute('sizes', c === alvo ? '(min-width: 760px) 420px, 96px' : '(min-width: 560px) 120px, 96px');
+      lista.appendChild(c);
+    });
+  }
+
+  // A cidade tocada "cresce" até virar o painel Sua unidade (FLIP).
+  function crescerDe(origem, painel) {
+    if (!origem || painel.hidden) return;
+    var a = origem.getBoundingClientRect(), b = painel.getBoundingClientRect();
+    if (!b.width || !b.height) return;
+    animar(painel, [
+      { transformOrigin: 'top left', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')', opacity: .3 },
+      { transformOrigin: 'top left', transform: 'none', opacity: 1 },
+    ], 340);
+  }
+
+  // Ao marcar exames, um "+N" voa do botão tocado até o contador da barra.
+  function voarParaBarra(origem, n) {
+    if (!origem || n <= 0 || reduzirMovimento() || !doc.body.animate) return;
+    var destino = $('[data-slot="barra-contagem"]');
+    var a = origem.getBoundingClientRect(), b = destino.getBoundingClientRect();
+    var bola = el('span', { classe: 'voo', 'aria-hidden': 'true', texto: '+' + n });
+    bola.style.left = (a.left + a.width / 2) + 'px';
+    bola.style.top = (a.top + a.height / 2) + 'px';
+    doc.body.appendChild(bola);
+    var dx = b.left + 20 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    var voo = bola.animate([
+      { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .2 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.7)', opacity: .9 },
+    ], { duration: 560, easing: 'cubic-bezier(.5,0,.3,1)' });
+    voo.onfinish = function () {
+      bola.remove();
+      animar(destino, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 260);
+    };
+  }
+
+  // Seções e cards aparecem quando chegam na tela (só o que está abaixo da dobra na abertura).
+  function iniciarRevelar() {
+    if (reduzirMovimento() || !root.IntersectionObserver) return;
+    var alvos = $$('.secao__inner > *:not(.cards), .card');
+    var altura = root.innerHeight || 0;
+    var io = new root.IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visivel');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    alvos.forEach(function (n) {
+      if (n.getBoundingClientRect().top < altura) return; // já visível: não esconde nada
+      n.classList.add('revelar');
+      io.observe(n);
+    });
   }
 
   // ---------- Cookies e GA4: nada carrega nem é enviado sem o aceite ----------
@@ -476,7 +636,7 @@
   }
 
   // ---------- Carrossel das unidades (só no celular; no desktop vira grade) ----------
-  var unidadeAnterior = null;
+  var unidadeAnterior; // undefined: força o primeiro destaque (matriz)
   function cardsEl() { return $('[data-slot="cards"]'); }
   function emCarrossel() { var c = cardsEl(); return c.scrollWidth > c.clientWidth + 4; }
   function indiceAtual() {
@@ -528,19 +688,32 @@
     if (!p.hidden) p.scrollIntoView({ block: 'nearest' });
   }
 
+  function marcarEnvio() { enviou = true; render(); }
+
   function onClick(ev) {
     var whats = ev.target.closest('[data-whats]');
-    if (whats) track('whatsapp_click', { unit_id: whats.getAttribute('data-whats'), exam_count: 0, origem: 'card' });
+    if (whats) { track('whatsapp_click', { unit_id: whats.getAttribute('data-whats'), exam_count: 0, origem: 'card' }); marcarEnvio(); }
     var alvo = ev.target.closest('[data-action]');
     if (!alvo) return;
     var id = alvo.getAttribute('data-id');
+    var antes = state.exames.length;
     switch (alvo.getAttribute('data-action')) {
-      case 'unidade': setState(acoes.selecionarUnidade(state, id)); mostrarPainel(); track('unit_selected', { unit_id: id }); break;
+      case 'unidade':
+        var painel = $('[data-slot="painel"]'), estavaFechado = painel.hidden;
+        setState(acoes.selecionarUnidade(state, id));
+        if (estavaFechado) crescerDe(alvo, painel);
+        mostrarPainel(); track('unit_selected', { unit_id: id });
+        break;
       case 'localizacao': pedirLocalizacao(); break;
-      case 'grupo': setState(acoes.alternarGrupo(state, id)); break;
+      case 'grupo': setState(acoes.alternarGrupo(state, id)); voarParaBarra(alvo, state.exames.length - antes); break;
       case 'checkup':
         setState(acoes.alternarCheckup(state));
+        voarParaBarra(alvo, state.exames.length - antes);
         if (state.exames.length === DATA.exames.length) track('checkup_complete_click', { unit_id: state.unidadeId });
+        break;
+      case 'duvida':
+        if (!state.unidadeId) { ev.preventDefault(); irParaCidades(); break; }
+        track('whatsapp_click', paramsWhatsApp(state, 'duvida')); marcarEnvio();
         break;
       case 'cookies-aceitar': decidirCookies(true); break;
       case 'cookies-recusar': decidirCookies(false); break;
@@ -553,7 +726,10 @@
 
   function onChange(ev) {
     var alvo = ev.target;
-    if (alvo.getAttribute('data-action') === 'exame') setState(acoes.alternarExame(state, alvo.getAttribute('data-id')));
+    if (alvo.getAttribute('data-action') === 'exame') {
+      setState(acoes.alternarExame(state, alvo.getAttribute('data-id')));
+      if (alvo.checked) voarParaBarra(alvo, 1);
+    }
     if (alvo.getAttribute('data-slot') === 'vizinhas' && alvo.value) {
       setState(acoes.escolherVizinha(state, alvo.value)); mostrarPainel(); track('unit_selected', { unit_id: state.unidadeId });
     }
@@ -561,8 +737,11 @@
 
   // Sem unidade: a âncora leva à seleção e põe o foco no primeiro botão de cidade.
   function onBarra(ev) {
-    if (state.unidadeId) { track('whatsapp_click', paramsWhatsApp(state, 'barra')); return; }
+    if (state.unidadeId) { track('whatsapp_click', paramsWhatsApp(state, 'barra')); marcarEnvio(); return; }
     ev.preventDefault();
+    irParaCidades();
+  }
+  function irParaCidades() {
     $('#unidade').scrollIntoView({ block: 'start' });
     var primeiro = $('[data-action="unidade"]');
     if (primeiro) primeiro.focus({ preventScroll: true });
@@ -587,6 +766,7 @@
     reservarEspaco();
     iniciarCookies();
     atualizarCarrossel();
+    iniciarRevelar();
     var agendado = false;
     cardsEl().addEventListener('scroll', function () {
       if (agendado) return;

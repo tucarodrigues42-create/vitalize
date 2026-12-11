@@ -173,5 +173,36 @@ teste('whatsapp_click leva só unidade, quantidade e origem, nunca nomes de exam
   assert.strictEqual(paramsWhatsApp(s, 'card').exam_count, 0, 'card manda mensagem genérica');
 });
 
+// ---------- Ajuda antes do contato ----------
+
+teste('"Não sabe qual exame?": mensagem com a cidade, link da unidade e sem unidade vai para a seleção', () => {
+  const app = require('../public/app.js');
+  for (const u of DATA.unidades) {
+    const m = app.buildDuvidaMessage(u);
+    assert.ok(m.includes(u.cidade) && /não sei quais exames/.test(m), u.id);
+  }
+  assert.strictEqual(app.derivar(createState()).hrefDuvida, '#unidade');
+  const s = acoes.selecionarUnidade(createState(), 'coite');
+  const href = app.derivar(s).hrefDuvida;
+  assert.ok(href.startsWith('https://api.whatsapp.com/send?phone=5582988057620&text='), href);
+  assert.ok(decodeURIComponent(href.split('text=')[1]).includes('Coité do Nóia'));
+  assert.deepStrictEqual(paramsWhatsApp(acoes.alternarCheckup(s), 'duvida'), { unit_id: 'coite', exam_count: 0, origem: 'duvida' });
+});
+
+teste('preparo: aparece só com exames marcados e, sem instrução no data.js, mostra a pendência uma vez', () => {
+  const { preparoDe } = require('../public/app.js');
+  assert.strictEqual(preparoDe([]).mostrar, false);
+  const p = preparoDe(['hemograma', 'ferritina']);
+  assert.strictEqual(p.mostrar, true);
+  assert.strictEqual(p.itens.length, 0);
+  assert.ok(/^\[.*A CONFIRMAR.*\]$/.test(p.padrao), p.padrao);
+});
+
+teste('bento: tamanho dos grupos vem da quantidade de exames', () => {
+  const { tamanhoGrupo } = require('../public/app.js');
+  const t = Object.fromEntries(DATA.grupos.map(g => [g.id, tamanhoGrupo(g)]));
+  assert.deepStrictEqual(t, { geral: 'medio', tireoide: 'pequeno', hormonios: 'grande', glicose: 'medio', vitaminas: 'pequeno', inflamacao: 'pequeno' });
+});
+
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes de estado passaram.');
 process.exitCode = falhas ? 1 : 0;
