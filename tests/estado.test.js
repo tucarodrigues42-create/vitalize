@@ -1,7 +1,7 @@
 // Coerência do estado: grupos, exames e "Check-up completo". Rodar: node tests/estado.test.js
 'use strict';
 const assert = require('assert');
-const { DATA, createState, acoes, derivar, unidadeMaisPerto, buildMapsUrl } = require('../public/app.js');
+const { DATA, createState, acoes, derivar, unidadeMaisPerto, buildMapsUrl, gaConfigurado, paramsWhatsApp } = require('../public/app.js');
 
 let falhas = 0;
 function teste(nome, fn) {
@@ -155,6 +155,22 @@ teste('Como chegar: Google Maps com o endereço do data.js, sem placeholder', ()
     assert.ok(q.includes(u.cidade + ' - AL'), u.id);
     assert.ok(!/[\[\]·]/.test(q), u.id);
   }
+});
+
+// ---------- GA4 e privacidade ----------
+
+teste('com o ID placeholder o GA não é considerado configurado (nenhum script carrega)', () => {
+  assert.strictEqual(gaConfigurado(), false);
+});
+
+teste('whatsapp_click leva só unidade, quantidade e origem, nunca nomes de exames', () => {
+  const s = acoes.alternarCheckup(acoes.selecionarUnidade(createState(), 'igaci'));
+  const p = paramsWhatsApp(s, 'barra');
+  assert.deepStrictEqual(Object.keys(p).sort(), ['exam_count', 'origem', 'unit_id']);
+  assert.deepStrictEqual(p, { unit_id: 'igaci', exam_count: 20, origem: 'barra' });
+  const texto = JSON.stringify(p);
+  for (const e of DATA.exames) assert.ok(!texto.includes(e.nome) && !texto.includes(e.id), e.id);
+  assert.strictEqual(paramsWhatsApp(s, 'card').exam_count, 0, 'card manda mensagem genérica');
 });
 
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes de estado passaram.');

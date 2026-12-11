@@ -6,7 +6,6 @@
   <title>Vitalize Clínica e Laboratório · Agende pelo WhatsApp</title>
   <meta name="description" content="Escolha sua cidade, marque os exames e fale com a Vitalize Clínica e Laboratório no WhatsApp. Arapiraca, Coité do Nóia, Igaci, Junqueiro, Teotônio Vilela e Campo Alegre.">
   <meta name="theme-color" content="#FEE505">
-  <meta name="robots" content="noindex">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Vitalize Clínica e Laboratório">
@@ -107,11 +106,24 @@
   <footer class="rodape">
     <div class="secao__inner">
       <img class="rodape__icone" src="img/icone-vitalize.webp" srcset="img/icone-vitalize.webp 1x, img/icone-vitalize@2x.webp 2x" width="88" height="55" alt="" data-alt="logoAlt" loading="lazy">
-      <p data-t="rodape"></p>
+      <div>
+        <p data-t="rodape"></p>
+        <button type="button" class="link-botao" data-action="cookies-preferencias" data-slot="cookies-preferencias" data-t="cookiesPreferencias" hidden></button>
+      </div>
     </div>
   </footer>
 
   <div class="barra" data-slot="barra">
+    <!-- Aviso de cookies: dentro da barra fixa, acima dela, para nunca cobri-la; a página reserva a altura das duas. -->
+    <section class="cookies" data-slot="cookies" aria-labelledby="cookies-titulo" hidden>
+      <div class="cookies__inner">
+        <p class="cookies__texto"><strong id="cookies-titulo" data-t="cookiesTitulo"></strong> <span data-t="cookiesTexto"></span></p>
+        <div class="cookies__acoes">
+          <button type="button" class="botao cookies__aceitar" data-action="cookies-aceitar" data-t="cookiesAceitar"></button>
+          <button type="button" class="botao cookies__recusar" data-action="cookies-recusar" data-t="cookiesRecusar"></button>
+        </div>
+      </div>
+    </section>
     <div class="barra__inner">
       <p class="barra__info" aria-live="polite">
         <strong class="barra__unidade" data-slot="barra-unidade"></strong>

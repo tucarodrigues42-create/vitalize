@@ -378,6 +378,25 @@ ul { margin: 0; padding: 0; list-style: none; }
 .barra__botao[data-estado="sem-unidade"] { background: transparent; color: var(--amarelo); }
 .barra .barra__botao:focus-visible { outline-color: var(--amarelo); box-shadow: 0 0 0 6px var(--preto); }
 
+/* ---------- Aviso de cookies (dentro da barra fixa) ---------- */
+.cookies { background: var(--creme); color: var(--preto); border-bottom: 3px solid var(--amarelo); }
+.cookies__inner { max-width: var(--coluna); margin: 0 auto; padding: 12px var(--respiro); display: grid; gap: 10px; }
+.cookies__texto { font-size: .9375rem; line-height: 1.4; }
+.cookies__acoes { display: flex; gap: 10px; }
+.cookies__acoes .botao { flex: 1 1 0; min-height: 44px; }
+.cookies__aceitar { background: var(--preto); color: var(--amarelo); }
+.cookies__recusar { background: var(--branco); }
+.link-botao {
+  margin-top: 4px; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--preto);
+  font: 600 .9375rem var(--texto);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+@media (min-width: 560px) {
+  .cookies__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .cookies__acoes .botao { flex: none; padding-inline: 22px; }
+}
+
 /* ---------- Movimento: só em resposta a um toque, e desligado em prefers-reduced-motion ---------- */
 .cidade, .grupo, .checkup, .botao, .seta, .barra__botao {
   transition: transform .1s ease, box-shadow .1s ease, background-color .18s ease, color .18s ease;

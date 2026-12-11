@@ -5,7 +5,7 @@
  */
 var VITALIZE = {
   config: {
-    // Enquanto for placeholder (começa com "["), nenhum script do Google carrega.
+    // Formato G-XXXXXXX. Enquanto for placeholder, nenhum script do Google carrega e o aviso de cookies não aparece.
     gaMeasurementId: '[ID DO GA4 — A CONFIRMAR]',
   },
 
@@ -222,6 +222,11 @@ var VITALIZE = {
     examesClinica: ['Eletrocardiograma', 'Holter e MAPA 24h', 'Espirometria', 'Ultrassonografias', 'Citologia'],
     coletaTitulo: 'Coleta em casa',
     coletaDomiciliar: 'Também fazemos coleta em casa. Chame no WhatsApp para combinar.',
+    cookiesTitulo: 'Cookies:',
+    cookiesTexto: 'usamos o Google Analytics para saber como o site é usado. Os exames que você marca nunca são enviados.',
+    cookiesAceitar: 'Aceitar',
+    cookiesRecusar: 'Recusar',
+    cookiesPreferencias: 'Preferências de cookies',
     rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
   },
 };

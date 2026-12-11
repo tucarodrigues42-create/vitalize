@@ -187,8 +187,21 @@
     return 'https://www.instagram.com/' + unidade.instagram + '/';
   }
 
+  // ---------- Analytics: o que pode ir ao GA (NUNCA nomes de exames, só a quantidade) ----------
+
+  function gaConfigurado() {
+    var id = DATA.config.gaMeasurementId;
+    return typeof id === 'string' && /^G-[A-Z0-9]+$/.test(id);
+  }
+
+  function paramsWhatsApp(s, origem) {
+    return { unit_id: s.unidadeId, exam_count: origem === 'barra' ? s.exames.length : 0, origem: origem };
+  }
+
   var api = {
     DATA: DATA,
+    gaConfigurado: gaConfigurado,
+    paramsWhatsApp: paramsWhatsApp,
     createState: createState,
     acoes: acoes,
     derivar: derivar,
@@ -254,7 +267,11 @@
   function foto(u, classe) {
     if (u.foto && u.foto.arquivo) {
       return el('div', { classe: classe }, [el('img', {
-        src: u.foto.arquivo, width: '800', height: '800', loading: 'lazy', decoding: 'async',
+        // Convenção: ao lado de <id>.webp (800 px) existe <id>-240.webp para as miniaturas.
+        src: u.foto.arquivo.replace(/\.webp$/, '-240.webp'),
+        srcset: u.foto.arquivo.replace(/\.webp$/, '-240.webp') + ' 240w, ' + u.foto.arquivo + ' 800w',
+        sizes: '(min-width: 560px) 120px, 96px',
+        width: '800', height: '800', loading: 'lazy', decoding: 'async',
         alt: fmt(T.fotoAlt, { cidade: u.cidade }), style: 'object-position:' + u.foto.posicao,
       })]);
     }
@@ -266,7 +283,7 @@
   // Ações de uma unidade (card e painel): WhatsApp com mensagem genérica, mapa e Instagram.
   function acoesUnidade(u, classe) {
     return el('div', { classe: classe }, [
-      linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp),
+      linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp, { 'data-whats': u.id }),
       linkExterno('botao botao--linha botao--mapa', buildMapsUrl(u), T.comoChegar),
       linkExterno('link-insta', instagramUrl(u), T.instagramCurto, { 'aria-label': T.cardInstagram + ' @' + u.instagram }),
     ]);
@@ -407,6 +424,56 @@
     else { botao.removeAttribute('target'); botao.removeAttribute('rel'); }
   }
 
+  // ---------- Cookies e GA4: nada carrega nem é enviado sem o aceite ----------
+  var CHAVE_CONSENTIMENTO = 'vitalize-cookies';
+  var gaCarregado = false;
+
+  function lerConsentimento() {
+    try { return root.localStorage.getItem(CHAVE_CONSENTIMENTO); } catch (e) { return null; }
+  }
+  function gravarConsentimento(valor) {
+    try { root.localStorage.setItem(CHAVE_CONSENTIMENTO, valor); } catch (e) { /* modo privado: vale só nesta visita */ }
+  }
+
+  function carregarGA() {
+    if (gaCarregado || !gaConfigurado()) return;
+    gaCarregado = true;
+    var id = DATA.config.gaMeasurementId;
+    root.dataLayer = root.dataLayer || [];
+    root.gtag = function () { root.dataLayer.push(arguments); };
+    root.gtag('js', new Date());
+    root.gtag('config', id);
+    var sc = doc.createElement('script');
+    sc.async = true;
+    sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    doc.head.appendChild(sc);
+  }
+
+  // ÚNICA porta de saída para o GA. Sem aceite (ou sem ID), não faz nada.
+  function track(evento, parametros) {
+    if (!gaCarregado || typeof root.gtag !== 'function') return;
+    root.gtag('event', evento, parametros || {});
+  }
+
+  function mostrarAviso(mostrar) {
+    $('[data-slot="cookies"]').hidden = !mostrar;
+  }
+
+  function iniciarCookies() {
+    if (!gaConfigurado()) return; // sem ID real: nenhum cookie, nenhum aviso
+    $('[data-slot="cookies-preferencias"]').hidden = false;
+    var c = lerConsentimento();
+    if (c === 'aceito') carregarGA();
+    else if (c !== 'recusado') mostrarAviso(true);
+  }
+
+  function decidirCookies(aceitou) {
+    gravarConsentimento(aceitou ? 'aceito' : 'recusado');
+    mostrarAviso(false);
+    if (aceitou) carregarGA();
+    // Recusar depois de aceitar: o GA para na próxima visita (o script já carregado não é removido).
+  }
+
   // ---------- Carrossel das unidades (só no celular; no desktop vira grade) ----------
   var unidadeAnterior = null;
   function cardsEl() { return $('[data-slot="cards"]'); }
@@ -444,7 +511,11 @@
   function pedirLocalizacao() {
     setState(acoes.buscarLocalizacao(state));
     root.navigator.geolocation.getCurrentPosition(
-      function (pos) { setState(acoes.localizacaoObtida(state, pos.coords.latitude, pos.coords.longitude)); mostrarPainel(); },
+      function (pos) {
+        // Só a unidade escolhida vai ao GA; a posição nunca sai do aparelho.
+        setState(acoes.localizacaoObtida(state, pos.coords.latitude, pos.coords.longitude)); mostrarPainel();
+        track('unit_selected', { unit_id: state.unidadeId });
+      },
       function () { setState(acoes.localizacaoFalhou(state)); },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
     );
@@ -457,14 +528,22 @@
   }
 
   function onClick(ev) {
+    var whats = ev.target.closest('[data-whats]');
+    if (whats) track('whatsapp_click', { unit_id: whats.getAttribute('data-whats'), exam_count: 0, origem: 'card' });
     var alvo = ev.target.closest('[data-action]');
     if (!alvo) return;
     var id = alvo.getAttribute('data-id');
     switch (alvo.getAttribute('data-action')) {
-      case 'unidade': setState(acoes.selecionarUnidade(state, id)); mostrarPainel(); break;
+      case 'unidade': setState(acoes.selecionarUnidade(state, id)); mostrarPainel(); track('unit_selected', { unit_id: id }); break;
       case 'localizacao': pedirLocalizacao(); break;
       case 'grupo': setState(acoes.alternarGrupo(state, id)); break;
-      case 'checkup': setState(acoes.alternarCheckup(state)); break;
+      case 'checkup':
+        setState(acoes.alternarCheckup(state));
+        if (state.exames.length === DATA.exames.length) track('checkup_complete_click', { unit_id: state.unidadeId });
+        break;
+      case 'cookies-aceitar': decidirCookies(true); break;
+      case 'cookies-recusar': decidirCookies(false); break;
+      case 'cookies-preferencias': mostrarAviso(true); break;
       case 'lista': setState(acoes.alternarLista(state)); break;
       case 'anterior': irParaCard(indiceAtual() - 1, true); break;
       case 'proxima': irParaCard(indiceAtual() + 1, true); break;
@@ -474,12 +553,14 @@
   function onChange(ev) {
     var alvo = ev.target;
     if (alvo.getAttribute('data-action') === 'exame') setState(acoes.alternarExame(state, alvo.getAttribute('data-id')));
-    if (alvo.getAttribute('data-slot') === 'vizinhas' && alvo.value) { setState(acoes.escolherVizinha(state, alvo.value)); mostrarPainel(); }
+    if (alvo.getAttribute('data-slot') === 'vizinhas' && alvo.value) {
+      setState(acoes.escolherVizinha(state, alvo.value)); mostrarPainel(); track('unit_selected', { unit_id: state.unidadeId });
+    }
   }
 
   // Sem unidade: a âncora leva à seleção e põe o foco no primeiro botão de cidade.
   function onBarra(ev) {
-    if (state.unidadeId) return;
+    if (state.unidadeId) { track('whatsapp_click', paramsWhatsApp(state, 'barra')); return; }
     ev.preventDefault();
     $('#unidade').scrollIntoView({ block: 'start' });
     var primeiro = $('[data-action="unidade"]');
@@ -498,6 +579,7 @@
   montar();
   render();
   reservarEspaco();
+  iniciarCookies();
   atualizarCarrossel();
   var agendado = false;
   cardsEl().addEventListener('scroll', function () {
