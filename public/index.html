@@ -28,6 +28,24 @@
       <h1 class="topo__titulo" id="titulo-unidade" data-t="titulo"></h1>
       <p class="topo__apoio" data-t="unidadeApoio"></p>
       <div class="cidades" role="group" aria-labelledby="titulo-unidade" data-slot="cidades"></div>
+
+      <div class="outra">
+        <div class="outra__campo">
+          <label class="outra__rotulo" for="vizinhas" data-t="outraCidade"></label>
+          <select class="outra__select" id="vizinhas" data-slot="vizinhas"></select>
+        </div>
+        <button type="button" class="botao botao--linha botao--local" data-action="localizacao">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          <span data-t="usarLocalizacao"></span>
+        </button>
+        <p class="outra__aviso" data-t="localizacaoAviso"></p>
+      </div>
+      <p class="status" role="status" data-slot="aviso-localizacao"></p>
+
+      <section class="painel" data-slot="painel" aria-labelledby="painel-titulo" hidden>
+        <h2 class="painel__titulo" id="painel-titulo" data-slot="painel-titulo"></h2>
+        <div class="painel__corpo" data-slot="painel-corpo"></div>
+      </section>
     </div>
   </header>
 
@@ -38,7 +56,7 @@
         <p class="secao__apoio" data-t="precisaApoio"></p>
 
         <button type="button" class="checkup" data-action="checkup" aria-pressed="false">
-          <span class="checkup__marca" aria-hidden="true"></span>
+          <span class="marca marca--grande" aria-hidden="true"></span>
           <span class="checkup__texto">
             <span class="checkup__nome" data-t="checkupBotao"></span>
             <span class="checkup__apoio" data-t="checkupApoio"></span>
