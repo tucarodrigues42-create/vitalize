@@ -16,3 +16,10 @@ O README completo (como rodar, editar unidades e exames, trocar o formato do lin
 - Barra fixa preta com botão amarelo; a página reserva no fim exatamente a altura da barra (medida pelo JS).
 - Links do WhatsApp abrem com `target="_blank" rel="noopener"` (testar no navegador do Instagram).
 - Fotos provisórias: Coité (banner com "melhores preços") e Teotônio (reflexo de pessoa) usam o fallback amarelo com logo até chegarem as fotos tratadas.
+
+## Unidade mais perto (melhoria de 11/12/2026)
+- "De onde você é?": 6 botões de cidade, lista "Sou de outra cidade" (20 cidades vizinhas) e botão "Usar minha localização".
+- A localização só é pedida quando a pessoa toca no botão, é comparada no próprio celular com o centro das 6 cidades e não é enviada a lugar nenhum (nem ao GA).
+- `cidadesVizinhas` em `data.js` é uma SUGESTÃO calculada em linha reta com coordenadas do IBGE (cidades a até ~31 km). Pendência: validar com o cliente, principalmente os casos apertados (Limoeiro de Anadia, Craíbas, Tanque d'Arca, Mar Vermelho, São Miguel dos Campos, Belém), em que outra unidade fica a menos de 4 km a mais.
+- Painel "Sua unidade" no topo, depois da escolha: foto, endereço, "Chamar no WhatsApp", "Como chegar" (busca do endereço no Google Maps) e Instagram. O card da unidade escolhida ganha destaque e o selo "Sua unidade".
+- Referências usadas: guia de localizadores de lojas da Nielsen Norman Group e guias de páginas de redes com várias unidades (Whitespark, SEOplus).
