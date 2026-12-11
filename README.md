@@ -23,3 +23,10 @@ O README completo (como rodar, editar unidades e exames, trocar o formato do lin
 - `cidadesVizinhas` em `data.js` é uma SUGESTÃO calculada em linha reta com coordenadas do IBGE (cidades a até ~31 km). Pendência: validar com o cliente, principalmente os casos apertados (Limoeiro de Anadia, Craíbas, Tanque d'Arca, Mar Vermelho, São Miguel dos Campos, Belém), em que outra unidade fica a menos de 4 km a mais.
 - Painel "Sua unidade" no topo, depois da escolha: foto, endereço, "Chamar no WhatsApp", "Como chegar" (busca do endereço no Google Maps) e Instagram. O card da unidade escolhida ganha destaque e o selo "Sua unidade".
 - Referências usadas: guia de localizadores de lojas da Nielsen Norman Group e guias de páginas de redes com várias unidades (Whitespark, SEOplus).
+
+## Polimento de deslize, visual e botões (11/12/2026)
+- Passos numerados (1 cidade, 2 exames) porque o fluxo é de fato uma sequência; o 3 é a barra.
+- Ícones de traço próprios para os 6 grupos (decorativos, `aria-hidden`), WhatsApp, mapa e Instagram.
+- Hierarquia: o envio com exames (barra) é a única ação amarela cheia no topo; no painel "Sua unidade" o WhatsApp vira botão de contorno.
+- Deslize: no celular as unidades viram carrossel com encaixe (setas e contador "N de 6"); escolher uma unidade leva o carrossel até ela e rola a página até o painel.
+- Movimento só em resposta a toque: botão afunda ao tocar, painel e lista entram com fade curto, botão da barra "acende" uma vez quando a unidade é escolhida. Tudo desligado em `prefers-reduced-motion`.
