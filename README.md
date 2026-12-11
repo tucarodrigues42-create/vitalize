@@ -38,3 +38,8 @@ O README completo (como rodar, editar unidades e exames, trocar o formato do lin
 - Cache (vercel.json): fontes 1 ano imutáveis; imagens 1 dia com stale-while-revalidate de 7 dias (os nomes não mudam quando a foto for trocada); HTML, JS e CSS sempre revalidados.
 - Fotos: versão de 240 px (6 a 9 KB) para os cards, com `srcset` para a de 800 px em telas densas.
 - Removido o `noindex`: a página pode aparecer no Google quando estiver no ar.
+
+## Velocidade (11/12/2026)
+- `data.js` e `app.js` vão no `<head>` e a página chama `VitalizeIniciar()` no fim do `<body>`: tudo é montado antes da primeira pintura, então nada "pula" na tela (CLS caiu de 0,81 para 0). Se a chamada faltar, o app inicia sozinho no DOMContentLoaded.
+- Card sem foto usa um logo de 120 px (`logo-vitalize-120.webp`, 2,7 KB).
+- Lighthouse celular, local: desempenho 76 → 100, acessibilidade 95 → 100 (corrigido `aria-pressed="null"` nos botões de cidade).

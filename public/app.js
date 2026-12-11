@@ -276,7 +276,8 @@
       })]);
     }
     return el('div', { classe: classe + ' foto--vazia', title: T.fotoEmBreve }, [el('img', {
-      src: 'img/logo-vitalize.webp', width: '240', height: '61', loading: 'lazy', alt: T.logoAlt,
+      src: 'img/logo-vitalize-120.webp', srcset: 'img/logo-vitalize-120.webp 1x, img/logo-vitalize.webp 2x',
+      width: '240', height: '61', loading: 'lazy', decoding: 'async', alt: T.logoAlt,
     })]);
   }
 
@@ -380,7 +381,7 @@
     var porCidade = state.origem && state.origem.tipo === 'cidade';
 
     $$('[data-action="unidade"]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(porCidade && b.getAttribute('data-id') === state.unidadeId));
+      b.setAttribute('aria-pressed', String(!!(porCidade && b.getAttribute('data-id') === state.unidadeId)));
     });
     $('[data-slot="vizinhas"]').value = v.vizinhaEscolhida;
     var botaoLoc = $('[data-action="localizacao"]');
@@ -576,19 +577,30 @@
     else root.addEventListener('resize', atualizar);
   }
 
-  montar();
-  render();
-  reservarEspaco();
-  iniciarCookies();
-  atualizarCarrossel();
-  var agendado = false;
-  cardsEl().addEventListener('scroll', function () {
-    if (agendado) return;
-    agendado = true;
-    (root.requestAnimationFrame || setTimeout)(function () { agendado = false; atualizarCarrossel(); });
-  }, { passive: true });
-  root.addEventListener('resize', atualizarCarrossel);
-  doc.addEventListener('click', onClick);
-  doc.addEventListener('change', onChange);
-  $('[data-slot="barra-botao"]').addEventListener('click', onBarra);
+  // Os scripts ficam no <head> e a página chama VitalizeIniciar() no fim do <body>:
+  // assim tudo é montado antes da primeira pintura e nada "pula" na tela (CLS).
+  function iniciar() {
+    if (iniciar.feito) return;
+    iniciar.feito = true;
+    montar();
+    render();
+    reservarEspaco();
+    iniciarCookies();
+    atualizarCarrossel();
+    var agendado = false;
+    cardsEl().addEventListener('scroll', function () {
+      if (agendado) return;
+      agendado = true;
+      (root.requestAnimationFrame || setTimeout)(function () { agendado = false; atualizarCarrossel(); });
+    }, { passive: true });
+    root.addEventListener('resize', atualizarCarrossel);
+    doc.addEventListener('click', onClick);
+    doc.addEventListener('change', onChange);
+    $('[data-slot="barra-botao"]').addEventListener('click', onBarra);
+  }
+
+  root.VitalizeIniciar = iniciar;
+  // Rede de segurança: se a chamada no fim do <body> faltar, inicia quando o HTML terminar.
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
 })(this);
