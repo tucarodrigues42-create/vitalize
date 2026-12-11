@@ -48,6 +48,7 @@ var VITALIZE = {
    *   modo: 'numero' -> https://api.whatsapp.com/send?phone=<numero>&text=...
    *   modo: 'link'   -> https://wa.me/message/<codigo>?text=...  (pré-preenchimento NÃO confirmado)
    *   alternativo: número reserva. Só é usado se ativo: true (e então vale no lugar do modo).
+   * coordenadas: centro da cidade (IBGE), usado só para achar a unidade mais perto. Não é o endereço exato.
    * foto.arquivo: caminho do WebP 1:1 (800x800) ou null para o fallback amarelo com logo.
    * foto.posicao: object-position da foto no card (ajuste fino do enquadramento).
    */
@@ -58,6 +59,7 @@ var VITALIZE = {
       rotulo: 'Arapiraca (matriz)',
       endereco: 'Rua Nossa Senhora de Fátima, 360 · CEP 57300-340',
       instagram: 'vitalizearapiraca',
+      coordenadas: { lat: -9.75487, lon: -36.6615 },
       whatsapp: {
         modo: 'link',
         link: 'https://wa.me/message/77SLG6HENYHAH1',
@@ -73,6 +75,7 @@ var VITALIZE = {
       rotulo: 'Coité do Nóia',
       endereco: 'Rua Governador Luís Cavalcante, 106',
       instagram: 'vitalizecoitedonoia',
+      coordenadas: { lat: -9.63348, lon: -36.5845 },
       whatsapp: { modo: 'numero', link: null, numero: '5582988057620', alternativo: null },
       // Original tem banner com "melhores preços" (regra: nenhum preço/comparação). Fallback até chegar a foto tratada/IA.
       foto: { arquivo: null, posicao: '50% 50%' },
@@ -83,6 +86,7 @@ var VITALIZE = {
       rotulo: 'Igaci',
       endereco: 'Rua Joaquim Mauricio, 76',
       instagram: 'vitalizeigaci',
+      coordenadas: { lat: -9.53768, lon: -36.6372 },
       whatsapp: { modo: 'numero', link: null, numero: '5582988057848', alternativo: null },
       foto: { arquivo: 'img/unidades/igaci.webp', posicao: '50% 50%' },
     },
@@ -92,6 +96,7 @@ var VITALIZE = {
       rotulo: 'Junqueiro',
       endereco: 'Praça Padre Aurélio Góis, 129, Centro · CEP 57270-000',
       instagram: 'vitalizejunqueiro',
+      coordenadas: { lat: -9.90696, lon: -36.4803 },
       whatsapp: {
         modo: 'link',
         link: 'https://wa.me/message/SLVIKQ4VFRG5J1',
@@ -107,6 +112,7 @@ var VITALIZE = {
       rotulo: 'Teotônio Vilela',
       endereco: 'Rua Manoelito Bernardino de Oliveira, 281 · CEP 57265-000',
       instagram: 'vitalizeteotoniovilela',
+      coordenadas: { lat: -9.91656, lon: -36.3492 },
       whatsapp: {
         modo: 'link',
         link: 'https://wa.me/message/ME6POBQXD3CXG1',
@@ -123,9 +129,38 @@ var VITALIZE = {
       rotulo: 'Campo Alegre',
       endereco: 'Rua Monsenhor Hildebrando V. Guimarães, 112',
       instagram: 'vitalizecampoalegre',
+      coordenadas: { lat: -9.78451, lon: -36.3525 },
       whatsapp: { modo: 'numero', link: null, numero: '5582987395438', alternativo: null },
       foto: { arquivo: 'img/unidades/campoalegre.webp', posicao: '50% 50%' },
     },
+  ],
+
+  /*
+   * Cidades vizinhas -> unidade mais perto. SUGESTÃO calculada em linha reta a partir das
+   * coordenadas do IBGE (cidades a até ~31 km de uma unidade). Validar com o cliente:
+   * a estrada pode mudar a escolha. Para mudar, troque só o campo "unidade".
+   */
+  cidadesVizinhas: [
+    { nome: 'Anadia', unidade: 'campoalegre' },
+    { nome: 'Belém', unidade: 'coite' },
+    { nome: 'Boca da Mata', unidade: 'campoalegre' },
+    { nome: 'Campo Grande', unidade: 'arapiraca' },
+    { nome: 'Coruripe', unidade: 'teotonio' },
+    { nome: 'Craíbas', unidade: 'igaci' },
+    { nome: 'Estrela de Alagoas', unidade: 'igaci' },
+    { nome: 'Feira Grande', unidade: 'arapiraca' },
+    { nome: 'Girau do Ponciano', unidade: 'arapiraca' },
+    { nome: 'Igreja Nova', unidade: 'junqueiro' },
+    { nome: 'Lagoa da Canoa', unidade: 'arapiraca' },
+    { nome: 'Limoeiro de Anadia', unidade: 'coite' },
+    { nome: 'Mar Vermelho', unidade: 'igaci' },
+    { nome: 'Maribondo', unidade: 'campoalegre' },
+    { nome: 'Palmeira dos Índios', unidade: 'igaci' },
+    { nome: 'Quebrangulo', unidade: 'igaci' },
+    { nome: 'São Miguel dos Campos', unidade: 'campoalegre' },
+    { nome: 'São Sebastião', unidade: 'junqueiro' },
+    { nome: 'Tanque d\'Arca', unidade: 'coite' },
+    { nome: 'Taquarana', unidade: 'coite' },
   ],
 
   // Modelos de mensagem. {cidade} é trocado pelo nome da cidade da unidade.
@@ -140,7 +175,18 @@ var VITALIZE = {
   // Todos os textos da página, para o cliente revisar num lugar só.
   textos: {
     titulo: 'Escolha sua cidade e fale com a Vitalize no WhatsApp',
-    unidadeApoio: 'Toque na sua cidade.',
+    unidadeApoio: 'De onde você é? Toque na sua cidade.',
+    outraCidade: 'Sou de outra cidade',
+    outraCidadeOpcao: 'Escolha sua cidade',
+    usarLocalizacao: 'Usar minha localização',
+    localizacaoBuscando: 'Procurando a unidade mais perto…',
+    localizacaoErro: 'Não deu para usar sua localização. Escolha sua cidade acima.',
+    localizacaoLonge: 'Você parece estar longe das nossas unidades. Mostramos a mais perto.',
+    localizacaoAviso: 'Sua localização fica só no seu celular. Nada é enviado.',
+    maisPertoDe: 'Unidade mais perto de {origem}',
+    maisPertoDeVoce: 'Unidade mais perto de você',
+    suaUnidade: 'Sua unidade',
+    comoChegar: 'Como chegar',
     precisaTitulo: 'O que você precisa?',
     precisaApoio: 'Toque no que quer fazer. A gente confirma tudo pelo WhatsApp.',
     checkupBotao: 'Check-up completo',
@@ -154,8 +200,10 @@ var VITALIZE = {
     barraUmExame: '1 exame marcado',
     barraVariosExames: '{n} exames marcados',
     barraSemUnidadeApoio: 'Sem unidade',
+    barraPara: 'Para: Vitalize {cidade}',
     unidadesTitulo: 'Nossas unidades',
     cardWhatsApp: 'Chamar no WhatsApp',
+    cardSelecionada: 'Sua unidade',
     cardInstagram: 'Ver no Instagram',
     unidadesApoio: 'Endereço, WhatsApp e Instagram de cada unidade.',
     fotoEmBreve: 'Foto da fachada em breve',
