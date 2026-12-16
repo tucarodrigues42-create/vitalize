@@ -349,6 +349,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rodape__icone { width: 64px; height: auto; }
 .rodape p { color: var(--oliva); font-weight: 600; }
 
+/* Crédito discreto abaixo do rodapé (oliva sobre creme, contraste ~9:1) */
+.creditos { padding: 0 var(--respiro) 20px; background: var(--creme); text-align: center; font-size: .8125rem; line-height: 1.4; color: var(--oliva); }
+.creditos__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; margin: 0 -6px; color: var(--oliva); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- Barra fixa ---------- */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
