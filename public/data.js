@@ -7,6 +7,12 @@ var VITALIZE = {
   config: {
     // Formato G-XXXXXXX. Enquanto for placeholder, nenhum script do Google carrega e o aviso de cookies não aparece.
     gaMeasurementId: '[ID DO GA4 — A CONFIRMAR]',
+    // false: textos com [A CONFIRMAR] NÃO aparecem para o visitante; no lugar entra a versão "semPendencia".
+    // true: mostra os colchetes (útil para revisar com o cliente). A lista de pendências continua no README.
+    mostrarPendencias: false,
+    // Link da bio de cada Instagram: use ?unidade=<id> (ex.: ?unidade=igaci) para abrir com a unidade já escolhida.
+    // A última unidade escolhida também fica guardada no aparelho para a próxima visita.
+    parametroUnidade: 'unidade',
   },
 
   // Os 20 exames da arte "Quais exames fazer anualmente?", na ordem em que aparecem na mensagem.
@@ -165,6 +171,9 @@ var VITALIZE = {
 
   // Modelos de mensagem. {cidade} é trocado pelo nome da cidade da unidade.
   mensagens: {
+    // Última linha de toda mensagem: mostra ao atendente que o contato veio do site (para contar os leads).
+    // Deixe '' para não usar.
+    origem: 'Vim pelo site.',
     abertura: 'Olá! Quero agendar na Vitalize de {cidade}.',
     tituloExames: 'Exames:',
     checkupCompleto: 'Quero o check-up completo (os 20 exames).',
@@ -172,7 +181,23 @@ var VITALIZE = {
     card: 'Olá! Quero atendimento na Vitalize de {cidade}.',
     // Botão "Não sabe qual exame?": abre o WhatsApp da unidade com esta pergunta.
     duvida: 'Olá! Quero agendar na Vitalize de {cidade}, mas não sei quais exames fazer. Pode me ajudar?',
+    // Um modelo por motivo (passo 2).
+    pedido: 'Olá! Tenho um pedido médico e quero fazer os exames na Vitalize de {cidade}.\n\nPosso mandar a foto do pedido por aqui?',
+    consulta: 'Olá! Quero agendar {servico} na Vitalize de {cidade}.\n\nQuais dias e horários vocês têm?',
+    consultaSemServico: 'Olá! Quero agendar uma consulta na Vitalize de {cidade}.\n\nQuais especialidades e horários vocês têm?',
+    consultaEspecialidade: 'uma consulta de {nome}', // {nome} = especialidade escolhida
+    consultaExame: '{nome}',                          // {nome} = exame da clínica escolhido
+    coleta: 'Olá! Quero fazer coleta em casa pela Vitalize de {cidade}.\n\nComo funciona e quais horários vocês têm?',
+    pergunta: 'Olá! Tenho uma dúvida para a Vitalize de {cidade}: {pergunta}',
   },
+
+  // Passo 2: o motivo do contato. "exames" vem marcado (quem quer exames não ganha toque a mais).
+  motivos: [
+    { id: 'exames', nome: 'Exames de sangue', apoio: 'Check-up ou exames avulsos' },
+    { id: 'pedido', nome: 'Tenho pedido médico', apoio: 'Mande a foto do pedido' },
+    { id: 'consulta', nome: 'Consulta ou exame na clínica', apoio: 'Especialistas, ultrassom, ECG' },
+    { id: 'coleta', nome: 'Coleta em casa', apoio: 'A gente vai até você' },
+  ],
 
   // Preparo que aparece quando a pessoa marca exames.
   // Para cada exame com instrução confirmada pelo laboratório, preencha porExame, por exemplo:
@@ -217,7 +242,7 @@ var VITALIZE = {
     cardSelecionada: 'Sua unidade',
     cardInstagram: 'Ver no Instagram',
     instagramCurto: 'Instagram',
-    unidadesApoio: 'Endereço, WhatsApp e Instagram de cada unidade.',
+    unidadesApoio: 'Endereço e como chegar. Toque em "Escolher esta unidade" para mandar a mensagem para ela.',
     contadorCards: '{n} de {m}',
     unidadeAnterior: 'Unidade anterior',
     proximaUnidade: 'Próxima unidade',
@@ -239,6 +264,41 @@ var VITALIZE = {
     cookiesRecusar: 'Recusar',
     cookiesPreferencias: 'Preferências de cookies',
     rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
+    instagramRodape: 'Instagram das unidades',
+
+    // Faixa curta no topo (substitui a seção "Por que a Vitalize"). Só fatos confirmados.
+    faixa: ['{n} unidades no Agreste', 'Exames e consultas', 'Coleta em casa'],
+
+    // Passo 2 por motivo
+    motivoTitulo: 'Qual o motivo do contato?',
+    pedidoTitulo: 'Mande a foto do pedido no WhatsApp',
+    pedidoTexto: 'Não precisa digitar o nome dos exames. A gente confere o pedido e passa valores e horários.',
+    pedidoPassos: ['Toque em "Enviar no WhatsApp" aqui embaixo.', 'A conversa abre com a mensagem pronta.', 'Mande a foto do pedido na conversa.'],
+    consultaTitulo: 'O que você quer agendar?',
+    consultaApoio: 'Toque em uma opção. Se não souber, pode enviar assim mesmo.',
+    coletaTitulo: 'Coleta em casa',
+    coletaTexto: 'A gente combina o dia e o horário pelo WhatsApp. É só enviar a mensagem.',
+    barraPedido: 'Pedido médico',
+    barraConsulta: 'Consulta',
+    barraConsultaCom: '{servico}',
+    barraColeta: 'Coleta em casa',
+    proximoPasso: 'Agora, o que você precisa?',
+
+    // Cards das unidades
+    cardEscolher: 'Escolher esta unidade',
+    cardEscolhida: 'Unidade escolhida',
+
+    // FAQ
+    faqApoio: 'Não achou sua resposta? Pergunte no WhatsApp.',
+    faqPerguntar: 'Perguntar no WhatsApp',
+    faqSemUnidade: 'Escolha sua unidade para perguntar',
+
+    // Versões mostradas quando config.mostrarPendencias = false (nenhum colchete na tela).
+    semPendencia: {
+      rodape: 'Atendimento de segunda a sábado. Os horários de cada unidade, a gente passa pelo WhatsApp.',
+      profissionais: '',
+      preparo: 'O preparo (como o jejum) muda de exame para exame. A gente confirma tudo pelo WhatsApp antes de você ir.',
+    },
 
     // Barrinha de progresso no topo (decorativa; a barra de baixo já diz o estado).
     progresso: ['Unidade', 'Exames', 'WhatsApp'],
@@ -265,9 +325,11 @@ var VITALIZE = {
     // Perguntas frequentes. Respostas entre colchetes precisam ser confirmadas com o cliente.
     faqTitulo: 'Perguntas frequentes',
     faq: [
-      { pergunta: 'Precisa de jejum?', resposta: 'Depende do exame. [JEJUM POR EXAME — A CONFIRMAR COM O LABORATÓRIO]' },
-      { pergunta: 'Qual o horário de atendimento?', resposta: 'De segunda a sábado. [HORÁRIOS POR UNIDADE — A CONFIRMAR]' },
-      { pergunta: 'Preciso de pedido médico?', resposta: '[PEDIDO MÉDICO — A CONFIRMAR COM O CLIENTE]' },
+      // semPendencia: o que aparece enquanto a resposta não for confirmada (config.mostrarPendencias = false).
+      { pergunta: 'Quanto custa?', resposta: 'Os valores a gente passa pelo WhatsApp, de acordo com os exames ou a consulta.' },
+      { pergunta: 'Precisa de jejum?', resposta: 'Depende do exame. [JEJUM POR EXAME — A CONFIRMAR COM O LABORATÓRIO]', semPendencia: 'Depende do exame. A gente explica o preparo pelo WhatsApp.' },
+      { pergunta: 'Qual o horário de atendimento?', resposta: 'De segunda a sábado. [HORÁRIOS POR UNIDADE — A CONFIRMAR]', semPendencia: 'De segunda a sábado. Os horários de cada unidade, a gente passa pelo WhatsApp.' },
+      { pergunta: 'Preciso de pedido médico?', resposta: '[PEDIDO MÉDICO — A CONFIRMAR COM O CLIENTE]', semPendencia: 'Pergunte no WhatsApp: a gente explica para o seu caso. Se já tem pedido, mande a foto.' },
       { pergunta: 'Vocês fazem coleta em casa?', resposta: 'Sim. Chame no WhatsApp para combinar.' },
     ],
   },

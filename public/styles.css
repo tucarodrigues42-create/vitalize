@@ -560,3 +560,61 @@ ul { margin: 0; padding: 0; list-style: none; }
   .grupo--pequeno { padding-right: 12px; }
   .grupo--pequeno .grupo__icone { display: none; }
 }
+
+/* ---------- Conversão: faixa de fatos, motivo do contato, serviços, FAQ com WhatsApp ---------- */
+.faixa { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.faixa li {
+  padding: 4px 12px; border: var(--borda-fina); border-radius: var(--raio-pilula);
+  background: var(--branco); font-weight: 700; font-size: .875rem;
+}
+
+.motivos { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.motivo {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  min-height: 72px; padding: 12px 14px;
+  border: var(--borda-fina); border-radius: var(--raio);
+  background: var(--branco); color: var(--preto);
+  font-family: var(--texto); text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease, background-color .18s ease, color .18s ease;
+}
+.motivo:active { transform: translateY(2px); }
+.motivo__nome { font-weight: 800; font-size: 1rem; line-height: 1.2; }
+.motivo__apoio { font-size: .8125rem; color: var(--oliva); }
+.motivo[aria-pressed="true"] { background: var(--preto); color: var(--amarelo); }
+.motivo[aria-pressed="true"] .motivo__apoio { color: inherit; }
+@media (min-width: 760px) { .motivos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.motivo-painel { margin-top: 6px; }
+.motivo-painel:not([hidden]) { animation: entrar .22s ease-out; }
+.aviso-bloco { margin-top: 16px; padding: 16px; border: var(--borda); border-radius: var(--raio); background: var(--branco); box-shadow: var(--sombra); }
+.aviso-bloco__titulo { font: 800 1.3rem/1.15 var(--titulo); }
+.aviso-bloco p { margin-top: 8px; }
+.aviso-bloco__passos { margin: 12px 0 0; padding-left: 22px; font-weight: 600; }
+.aviso-bloco__passos li + li { margin-top: 6px; }
+
+.servicos__sub { margin: 16px 0 0; font: 700 1rem var(--texto); }
+.servicos { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.servico {
+  min-height: 44px; padding: 8px 16px;
+  border: var(--borda-fina); border-radius: var(--raio-pilula);
+  background: var(--branco); color: var(--preto);
+  font: 700 .95rem var(--texto); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.servico[aria-pressed="true"] { background: var(--preto); color: var(--amarelo); }
+
+.faq__whats {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  margin: 0 16px 14px; font-weight: 700; color: var(--preto);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.faq__whats::before {
+  content: ''; width: 18px; height: 18px; flex: none; background: currentColor;
+  -webkit-mask: var(--icone-whats) center / contain no-repeat; mask: var(--icone-whats) center / contain no-repeat;
+}
+
+.botao--escolher { background: var(--preto); color: var(--amarelo); }
+.botao--escolher[aria-pressed="true"] { background: var(--amarelo); color: var(--preto); }
+.rodape__insta { margin-top: 6px; font-size: .9rem; }
+.rodape__insta .link-insta { display: inline-flex; align-items: center; min-height: 32px; color: inherit; }

@@ -2,7 +2,8 @@
 'use strict';
 const assert = require('assert');
 const app = require('../public/app.js');
-const { DATA, buildMessage, buildCardMessage, buildWhatsAppUrl } = app;
+const { DATA, buildMessage, buildCardMessage, buildWhatsAppUrl, buildMensagem, buildPerguntaMessage, createState, acoes, servicos } = app;
+const ORIGEM = DATA.mensagens.origem ? '\n\n' + DATA.mensagens.origem : '';
 
 let falhas = 0;
 function teste(nome, fn) {
@@ -56,7 +57,7 @@ for (const u of DATA.unidades) {
       // Conteúdo
       assert.ok(texto.startsWith(`Olá! Quero agendar na Vitalize de ${u.cidade}.`), 'cidade certa');
       for (const outra of DATA.unidades) if (outra.id !== u.id) assert.ok(!texto.includes(`de ${outra.cidade}.`));
-      assert.ok(texto.endsWith('Pode me passar valores e horários disponíveis?'));
+      assert.ok(texto.endsWith('Pode me passar valores e horários disponíveis?' + ORIGEM));
       assert.ok(!/R\$|\d+,\d{2}/.test(texto), 'sem preço');
       if (c.ids.length === 0) assert.ok(!texto.includes('Exames:'));
       if (c.ids.length === 1) assert.ok(texto.includes('Exames:\n- Hemograma\n'));
@@ -69,7 +70,7 @@ for (const u of DATA.unidades) {
   }
   teste(`${u.id} botão do card`, () => {
     const t = buildCardMessage(u);
-    assert.strictEqual(t, `Olá! Quero atendimento na Vitalize de ${u.cidade}.`);
+    assert.strictEqual(t, `Olá! Quero atendimento na Vitalize de ${u.cidade}.` + ORIGEM);
     assert.strictEqual(new URL(buildWhatsAppUrl(u, t)).searchParams.get('text'), t);
   });
 }
@@ -81,6 +82,43 @@ teste('alternativo ativo troca o link curto pelo número (sem mexer em outro lug
   assert.strictEqual(url.hostname, 'api.whatsapp.com');
   assert.strictEqual(url.searchParams.get('phone'), '5582982327118');
 });
+
+// Mensagens por motivo (passo 2): cidade certa, sem preço, linha de origem no fim, URL decodifica igual.
+const motivosLinhas = [];
+for (const u of DATA.unidades) {
+  const base = acoes.unidadeInicial(createState(), u.id);
+  const casos = [
+    ['pedido', acoes.escolherMotivo(base, 'pedido'), 'pedido médico'],
+    ['consulta', acoes.escolherMotivo(base, 'consulta'), 'uma consulta'],
+    ['consulta+pediatria', acoes.escolherServico(base, 'esp:Pediatria'), 'uma consulta de pediatria'],
+    ['consulta+ECG', acoes.escolherServico(base, 'exame:Eletrocardiograma'), 'agendar Eletrocardiograma'],
+    ['coleta', acoes.escolherMotivo(base, 'coleta'), 'coleta em casa'],
+  ];
+  for (const [rotulo, s, trecho] of casos) {
+    teste(`${u.id} motivo ${rotulo}`, () => {
+      const msg = buildMensagem(u, s);
+      assert.ok(msg.includes(trecho), `"${trecho}" em: ${msg}`);
+      assert.ok(msg.includes(`Vitalize de ${u.cidade}`));
+      assert.ok(msg.endsWith(ORIGEM.trim()));
+      assert.ok(!/R\$|\d+,\d{2}|\{|\}/.test(msg), 'sem preço nem chave sobrando');
+      assert.strictEqual(new URL(buildWhatsAppUrl(u, msg)).searchParams.get('text'), msg);
+      motivosLinhas.push(rotulo);
+    });
+  }
+  teste(`${u.id} pergunta do FAQ`, () => {
+    const msg = buildPerguntaMessage(u, 'Precisa de jejum?');
+    assert.ok(msg.includes(`Vitalize de ${u.cidade}: Precisa de jejum?`));
+  });
+}
+teste('motivo exames continua igual à mensagem de exames', () => {
+  const u = DATA.unidades[0];
+  const s = acoes.alternarGrupo(acoes.unidadeInicial(createState(), u.id), 'tireoide');
+  assert.strictEqual(buildMensagem(u, s), buildMessage(u, s.exames));
+});
+teste('serviços = especialidades + exames da clínica', () => {
+  assert.strictEqual(servicos().length, DATA.textos.especialidades.length + DATA.textos.examesClinica.length);
+});
+teste('30 mensagens por motivo', () => assert.strictEqual(motivosLinhas.length, 30));
 
 teste('são 18 URLs', () => assert.strictEqual(linhas.length, 18));
 

@@ -166,8 +166,11 @@ teste('com o ID placeholder o GA não é considerado configurado (nenhum script 
 teste('whatsapp_click leva só unidade, quantidade e origem, nunca nomes de exames', () => {
   const s = acoes.alternarCheckup(acoes.selecionarUnidade(createState(), 'igaci'));
   const p = paramsWhatsApp(s, 'barra');
-  assert.deepStrictEqual(Object.keys(p).sort(), ['exam_count', 'origem', 'unit_id']);
-  assert.deepStrictEqual(p, { unit_id: 'igaci', exam_count: 20, origem: 'barra' });
+  assert.deepStrictEqual(Object.keys(p).sort(), ['exam_count', 'motivo', 'origem', 'unit_id']);
+  assert.deepStrictEqual(p, { unit_id: 'igaci', exam_count: 20, origem: 'barra', motivo: 'exames' });
+  // Consulta: só o motivo vai ao GA, nunca a especialidade.
+  const pc = paramsWhatsApp(acoes.escolherServico(s, 'esp:Psicologia'), 'barra');
+  assert.ok(!JSON.stringify(pc).includes('Psicologia') && pc.motivo === 'consulta' && pc.exam_count === 0);
   const texto = JSON.stringify(p);
   for (const e of DATA.exames) assert.ok(!texto.includes(e.nome) && !texto.includes(e.id), e.id);
   assert.strictEqual(paramsWhatsApp(s, 'card').exam_count, 0, 'card manda mensagem genérica');
@@ -186,7 +189,7 @@ teste('"Não sabe qual exame?": mensagem com a cidade, link da unidade e sem uni
   const href = app.derivar(s).hrefDuvida;
   assert.ok(href.startsWith('https://api.whatsapp.com/send?phone=5582988057620&text='), href);
   assert.ok(decodeURIComponent(href.split('text=')[1]).includes('Coité do Nóia'));
-  assert.deepStrictEqual(paramsWhatsApp(acoes.alternarCheckup(s), 'duvida'), { unit_id: 'coite', exam_count: 0, origem: 'duvida' });
+  assert.deepStrictEqual(paramsWhatsApp(acoes.alternarCheckup(s), 'duvida'), { unit_id: 'coite', exam_count: 0, origem: 'duvida', motivo: 'duvida' });
 });
 
 teste('preparo: aparece só com exames marcados e, sem instrução no data.js, mostra a pendência uma vez', () => {
@@ -195,7 +198,11 @@ teste('preparo: aparece só com exames marcados e, sem instrução no data.js, m
   const p = preparoDe(['hemograma', 'ferritina']);
   assert.strictEqual(p.mostrar, true);
   assert.strictEqual(p.itens.length, 0);
-  assert.ok(/^\[.*A CONFIRMAR.*\]$/.test(p.padrao), p.padrao);
+  // Com mostrarPendencias false (padrão), o visitante vê o texto sem colchetes; com true, vê a pendência.
+  assert.ok(p.padrao && !/\[/.test(p.padrao), p.padrao);
+  DATA.config.mostrarPendencias = true;
+  assert.ok(/^\[.*A CONFIRMAR.*\]$/.test(preparoDe(['hemograma']).padrao));
+  DATA.config.mostrarPendencias = false;
 });
 
 teste('bento: tamanho dos grupos vem da quantidade de exames', () => {
