@@ -1,0 +1,146 @@
+/* PROTÓTIPO · tema escuro com dourado no lugar do amarelo.
+   Carregado depois de styles.css: só troca cores e acrescenta o palco das partículas. */
+:root {
+  --amarelo: #D4AF37;          /* dourado (antes #FEE505) */
+  --ouro-claro: #F0D27A;
+  --tinta: #1B1608;            /* texto sobre dourado */
+  --preto: #F3E8C9;            /* texto e bordas, agora claros sobre o fundo escuro */
+  --creme: #0B0906;            /* fundo da página */
+  --branco: rgba(23, 19, 11, .78); /* superfícies (cards, botões) */
+  --oliva: #C9BC95;            /* texto secundário */
+  --borda: 2px solid rgba(212, 175, 55, .55);
+  --borda-fina: 1.5px solid rgba(243, 232, 201, .22);
+  --sombra: 0 4px 0 #5C4914;
+}
+
+html {
+  background: radial-gradient(120% 80% at 70% 0%, #241B08 0%, #0B0906 55%) fixed, #0B0906;
+  color-scheme: dark;
+}
+body { background: transparent; }
+.topo, main, .rodape, .creditos, .progresso { position: relative; z-index: 1; }
+.progresso { position: fixed; z-index: 30; }
+
+/* Palco das partículas: fixo atrás de tudo, nunca recebe toque */
+.particulas {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.particulas.pronta { opacity: 1; }
+
+/* ---------- Topo ---------- */
+.topo { background: transparent; border-bottom: 1.5px solid rgba(212, 175, 55, .35); }
+.topo__titulo { text-shadow: 0 2px 18px rgba(11, 9, 6, .9); }
+.topo__titulo, .secao__titulo { color: #FBF3DC; }
+.topo__apoio { text-shadow: 0 1px 10px rgba(11, 9, 6, .9); }
+.passo { background: var(--amarelo); color: var(--tinta); }
+
+.cidade { box-shadow: var(--sombra); border-color: rgba(212, 175, 55, .55); }
+.cidade:active { box-shadow: 0 1px 0 #5C4914; }
+.cidade[aria-pressed="true"] { background: var(--amarelo); color: var(--tinta); border-color: var(--ouro-claro); }
+.cidade[aria-pressed="true"]::before { border-color: var(--tinta); background: var(--tinta); box-shadow: inset 0 0 0 3px var(--amarelo); }
+.cidade[aria-pressed="true"] .cidade__matriz { color: var(--tinta); }
+.outra__select {
+  background: var(--branco) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9" viewBox="0 0 14 9"><path d="M1 1l6 6 6-6" fill="none" stroke="%23D4AF37" stroke-width="2.5"/></svg>') right 16px center / 14px 9px no-repeat;
+}
+.outra__select option { background: #17130B; color: #F3E8C9; }
+.painel { box-shadow: 0 6px 0 #5C4914; }
+
+/* ---------- Botões e blocos dourados: texto escuro ---------- */
+.botao--whats, .checkup[aria-pressed="true"], .grupo[aria-pressed="true"], .coleta,
+.porque__item--grande, .voo, .card__selo, .cookies__aceitar {
+  color: var(--tinta);
+}
+.botao--whats { background: linear-gradient(180deg, var(--ouro-claro), var(--amarelo)); border-color: var(--amarelo); box-shadow: 0 3px 0 #5C4914; }
+.painel__acoes .botao--whats { background: transparent; color: var(--amarelo); border-color: var(--amarelo); }
+.botao--linha { color: var(--preto); }
+
+.checkup { background: var(--branco); color: var(--preto); border-color: var(--amarelo); box-shadow: var(--sombra); }
+.checkup__nome { color: var(--amarelo); }
+.checkup:active { box-shadow: 0 1px 0 #5C4914; }
+.checkup[aria-pressed="true"] { background: linear-gradient(180deg, var(--ouro-claro), var(--amarelo)); }
+.checkup[aria-pressed="true"] .checkup__nome { color: var(--tinta); }
+
+.grupo[aria-pressed="true"] { background: linear-gradient(180deg, var(--ouro-claro), var(--amarelo)); box-shadow: none; }
+.grupo[aria-pressed="true"] .grupo__contagem,
+.grupo[aria-pressed="true"] .grupo__exames,
+.grupo[aria-pressed="true"] .grupo__icone { color: var(--tinta); }
+.grupo[aria-pressed="mixed"] { box-shadow: inset 0 0 0 1.5px var(--amarelo); }
+
+.marca { background: #0B0906; border-color: rgba(243, 232, 201, .6); }
+[aria-pressed="true"] > .marca { background: var(--tinta); border-color: var(--tinta); }
+[aria-pressed="true"] > .marca::after { border-color: var(--ouro-claro); }
+[aria-pressed="mixed"] > .marca::after { background: var(--amarelo); }
+
+.exame + .exame { border-top-color: rgba(243, 232, 201, .12); }
+.exame input { accent-color: var(--amarelo); }
+
+.coleta, .porque__item--grande { background: linear-gradient(160deg, var(--ouro-claro), var(--amarelo) 60%); border-color: var(--amarelo); }
+.porque__item--grande { box-shadow: var(--sombra); }
+.porque__item--grande .porque__texto, .coleta p { color: var(--tinta); }
+.porque__item--grande .porque__titulo, .coleta .clinica__sub { color: var(--tinta); }
+
+.card--ativo { border-color: var(--amarelo); box-shadow: 0 5px 0 #5C4914; }
+.card--ativo .card__selo { background: var(--amarelo); color: var(--tinta); }
+.seta { box-shadow: 0 3px 0 #5C4914; }
+.duvida { background: transparent; border-color: rgba(212, 175, 55, .6); }
+.etiquetas li { border-color: rgba(212, 175, 55, .4); }
+.painel__foto, .card__foto { border-color: rgba(212, 175, 55, .4); }
+
+@media (hover: hover) {
+  .cidade:hover { box-shadow: 0 6px 0 #5C4914; }
+  .grupo:hover, .botao--linha:hover { background-color: #221B0E; }
+  .grupo[aria-pressed="true"]:hover { background-color: var(--amarelo); }
+  .seta:not(:disabled):hover { background-color: var(--amarelo); color: var(--tinta); }
+  .duvida:hover { background: var(--amarelo); color: var(--tinta); }
+}
+
+/* ---------- Rodapé, créditos ---------- */
+.rodape, .creditos { background: transparent; }
+.secao + .secao, .rodape { border-top-color: rgba(212, 175, 55, .22); }
+
+/* ---------- Barra fixa ---------- */
+.barra { background: rgba(11, 9, 6, .94); color: #F3E8C9; border-top: 2px solid var(--amarelo); }
+.barra__botao { background: linear-gradient(180deg, var(--ouro-claro), var(--amarelo)); border-color: var(--amarelo); color: var(--tinta); }
+.barra__botao[data-estado="sem-unidade"] { background: transparent; color: var(--amarelo); }
+.barra .barra__botao:focus-visible { box-shadow: 0 0 0 6px #0B0906; }
+.cookies { background: #17130B; border-bottom-color: var(--amarelo); }
+.cookies__aceitar { background: var(--amarelo); }
+
+/* ---------- Barrinha de progresso ---------- */
+.progresso__passo { background: rgba(243, 232, 201, .14); }
+.progresso__passo::after { background: var(--amarelo); }
+
+:focus-visible { outline-color: var(--ouro-claro); box-shadow: 0 0 0 6px rgba(212, 175, 55, .35); }
+
+/* ---------- Janela do mapa de Alagoas (seção Unidades) ---------- */
+.mapa {
+  position: relative;
+  height: clamp(300px, 92vw, 460px);
+  margin-top: 8px;
+}
+.mapa__rotulo {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, -50%);
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(11, 9, 6, .78); border: 1px solid rgba(212, 175, 55, .5);
+  color: #F3E8C9; font: 700 .75rem/1.4 var(--texto); white-space: nowrap;
+  opacity: 0; transition: opacity .4s ease, background-color .2s ease;
+  pointer-events: none;
+}
+.mapa.visivel .mapa__rotulo { opacity: 1; }
+.mapa__rotulo--ativo { background: var(--amarelo); color: var(--tinta); border-color: var(--ouro-claro); }
+.mapa__legenda {
+  position: absolute; left: 0; bottom: 6px;
+  font-size: .8125rem; color: var(--oliva);
+}
+.mapa__legenda::before {
+  content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px;
+  border-radius: 50%; background: var(--ouro-claro); box-shadow: 0 0 8px var(--amarelo);
+}
+.sem-webgl .mapa { display: none; }
+.mapa__linhas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .4s ease; }
+.mapa.visivel .mapa__linhas { opacity: 1; }
+.mapa__linhas line { stroke: rgba(240, 210, 122, .7); stroke-width: 1; }
