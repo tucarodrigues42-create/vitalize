@@ -194,7 +194,7 @@
     var A = { de: gl.getAttribLocation(prog, 'aDe'), para: gl.getAttribLocation(prog, 'aPara'), rnd: gl.getAttribLocation(prog, 'aRnd') };
 
     var unidades = unidadesNoMapa();
-    var formas = [gota(), tubo(), formaMapa(unidades), dna(), anel()];
+    var formas = [gota(), tubo(), dna(), formaMapa(unidades), anel()]; // na ordem da página: topo, passo 2, dúvidas, unidades, rodapé
     var buffers = formas.map(function (f) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); return b; });
     var r4 = new Float32Array(N * 4); for (var i = 0; i < r4.length; i++) r4[i] = rnd();
     var bRnd = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bRnd); gl.bufferData(gl.ARRAY_BUFFER, r4, gl.STATIC_DRAW);
@@ -213,13 +213,14 @@
     var ancoras = [
       document.querySelector('.topo__titulo'),
       document.querySelector('.secao--exames'),
+      document.querySelector('.secao--faq'),
       mapaEl,
-      document.querySelector('.secao--porque'),
-      document.querySelector('.secao--clinica')
+      document.querySelector('.rodape')
     ];
-    var giro = [1, 1, 0, 1, 0];            // quanto cada forma gira (mapa e logo ficam de frente)
+    var MAPA = 3;                          // índice da forma do mapa (as outras: gota, tubo, DNA, logo)
+    var giro = [1, 1, 1, 0, 0];            // quanto cada forma gira (mapa e logo ficam de frente)
     var balanco = [0, 0, 0, 0, 1];         // o logo só balança de leve
-    var inclina = [0.12, 0.18, 0, 0.32, 0];
+    var inclina = [0.12, 0.18, 0.32, 0, 0];
     var rotulos = [];
     if (mapaEl) {
       // As unidades ficam perto umas das outras: cada rótulo sai para um lado, ligado por uma linha
@@ -252,19 +253,19 @@
     }
     function escalaMapa() { var w = mapaEl ? mapaEl.clientWidth : W; return Math.min(w, 900) * 0.96 / 2.4; }
     function escala(k) {
-      if (k === 2) return escalaMapa();
+      if (k === MAPA) return escalaMapa();
       return Math.min(W, H) * (celular ? 0.4 : 0.34) * (k === 4 ? 0.62 : 1);
     }
     function centro(k) {
       var largo = W >= 1100, lado = W * 0.8;
-      if (k === 2 && mapaEl) { var r = mapaEl.getBoundingClientRect(); return [r.left + r.width / 2, Math.max(H * 0.15, Math.min(H * 0.85, r.top + r.height / 2))]; }
+      if (k === MAPA && mapaEl) { var r = mapaEl.getBoundingClientRect(); return [r.left + r.width / 2, Math.max(H * 0.15, Math.min(H * 0.85, r.top + r.height / 2))]; }
       if (k === 0) { var t = ancoras[0].getBoundingClientRect(); return [largo ? lado : W / 2, Math.max(H * 0.22, Math.min(H * 0.5, t.top + t.height / 2 + (largo ? 60 : 30)))]; }
       return [largo ? lado : W / 2, H / 2];
     }
-    var alfas = celular ? [1.1, 0.55, 1, 0.55, 0.7] : [1, 0.7, 1, 0.7, 0.85];
+    var alfas = celular ? [1.1, 0.55, 0.55, 1, 0.7] : [1, 0.7, 0.7, 1, 0.85];
     function ponto(el, k) {
       var r = el.getBoundingClientRect();
-      if (k === 0 || k === 2) return r.top + r.height / 2;
+      if (k === 0 || k === MAPA) return r.top + r.height / 2;
       return r.top + Math.min(r.height / 2, H * 0.4);
     }
 
@@ -302,7 +303,7 @@
         selAtual = 0;
         rotulos.forEach(function (r) { var on = r.u.id === id; r.el.classList.toggle('mapa__rotulo--ativo', on); if (on) selAtual = r.u.w; });
       }
-      var forcaMapa = (i === 2 ? 1 - m : j === 2 ? m : 0);
+      var forcaMapa = (i === MAPA ? 1 - m : j === MAPA ? m : 0);
       if (mapaEl) mapaEl.classList.toggle('visivel', forcaMapa > 0.9);
 
       gl.clear(gl.COLOR_BUFFER_BIT);

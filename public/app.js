@@ -55,13 +55,27 @@
   // localizacao: 'parado' | 'buscando' | 'erro'
 
   function createState() {
-    return { unidadeId: null, origem: null, localizacao: 'parado', exames: [], listaAberta: false };
+    return { unidadeId: null, origem: null, localizacao: 'parado', exames: [], listaAberta: false, motivo: 'exames', servico: null };
   }
 
   function com(s, mudancas) { return Object.assign({}, s, mudancas); }
 
   // Ações: recebem um estado e devolvem um NOVO estado (nada é alterado no lugar).
   var acoes = {
+    // Unidade que já vem escolhida: pelo link da bio (?unidade=) ou guardada da última visita.
+    unidadeInicial: function (s, id, tipo) {
+      if (!getUnidade(id)) return s;
+      return com(s, { unidadeId: id, origem: { tipo: tipo || 'cidade' }, localizacao: 'parado' });
+    },
+    escolherMotivo: function (s, id) {
+      if (!achar(DATA.motivos, 'id', id)) return s;
+      return com(s, { motivo: id });
+    },
+    // Consulta: um serviço por vez (especialidade ou exame da clínica). Tocar de novo desmarca.
+    escolherServico: function (s, chave) {
+      if (!servicoDe(chave)) return s;
+      return com(s, { motivo: 'consulta', servico: s.servico === chave ? null : chave });
+    },
     selecionarUnidade: function (s, id) {
       if (!getUnidade(id)) return s;
       return com(s, { unidadeId: id, origem: { tipo: 'cidade' }, localizacao: 'parado' });
@@ -102,6 +116,21 @@
     },
   };
 
+  // Serviços da clínica: "esp:Pediatria" (especialidade) ou "exame:Eletrocardiograma" (exame na clínica).
+  function servicos() {
+    var T = DATA.textos;
+    return T.especialidades.map(function (n) { return { chave: 'esp:' + n, tipo: 'esp', nome: n }; })
+      .concat(T.examesClinica.map(function (n) { return { chave: 'exame:' + n, tipo: 'exame', nome: n }; }));
+  }
+  function servicoDe(chave) { return achar(servicos(), 'chave', chave); }
+
+  // Texto pendente ([A CONFIRMAR]) não aparece para o visitante, a menos que config.mostrarPendencias seja true.
+  function temPendencia(t) { return typeof t === 'string' && /\[[^\]]*\]/.test(t); }
+  function semPendencia(texto, alternativo) {
+    if (DATA.config.mostrarPendencias || !temPendencia(texto)) return texto;
+    return typeof alternativo === 'string' ? alternativo : '';
+  }
+
   function fmt(t, vars) {
     return t.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
   }
@@ -129,17 +158,59 @@
         return { id: g.id, marcados: n, total: g.exames.length, completo: n === g.exames.length };
       }),
       // Sem unidade não existe link de WhatsApp: a barra aponta para a seleção.
-      hrefBarra: unidade ? buildWhatsAppUrl(unidade, buildMessage(unidade, s.exames)) : '#unidade',
+      hrefBarra: unidade ? buildWhatsAppUrl(unidade, buildMensagem(unidade, s)) : '#unidade',
       hrefDuvida: unidade ? buildWhatsAppUrl(unidade, buildDuvidaMessage(unidade)) : '#unidade',
+      hrefPerguntas: T.faq.map(function (item) {
+        return unidade ? buildWhatsAppUrl(unidade, buildPerguntaMessage(unidade, item.pergunta)) : '#unidade';
+      }),
       preparo: preparoDe(s.exames),
       listaAberta: s.listaAberta,
+      motivo: s.motivo,
+      servico: s.servico,
+      resumo: resumoBarra(s),
     };
+  }
+
+  // O que a barra mostra embaixo do nome da cidade, conforme o motivo.
+  function resumoBarra(s) {
+    var T = DATA.textos, n = s.exames.length;
+    if (s.motivo === 'pedido') return T.barraPedido;
+    if (s.motivo === 'coleta') return T.barraColeta;
+    if (s.motivo === 'consulta') {
+      var sv = servicoDe(s.servico);
+      return sv ? fmt(T.barraConsultaCom, { servico: sv.nome }) : T.barraConsulta;
+    }
+    return n === 0 ? T.barraNenhumExame : n === 1 ? T.barraUmExame : fmt(T.barraVariosExames, { n: n });
   }
 
   // ---------- Mensagem ----------
 
   function comCidade(texto, unidade) {
     return texto.replace(/\{cidade\}/g, unidade.cidade);
+  }
+
+  // Toda mensagem termina com a linha de origem ("Vim pelo site."), para o atendente contar os leads do site.
+  function comOrigem(texto) {
+    var o = DATA.mensagens.origem;
+    return o ? texto + '\n\n' + o : texto;
+  }
+
+  // Mensagem da barra: depende do motivo escolhido no passo 2.
+  function buildMensagem(unidade, s) {
+    var m = DATA.mensagens;
+    if (s.motivo === 'pedido') return comOrigem(comCidade(m.pedido, unidade));
+    if (s.motivo === 'coleta') return comOrigem(comCidade(m.coleta, unidade));
+    if (s.motivo === 'consulta') {
+      var sv = servicoDe(s.servico);
+      if (!sv) return comOrigem(comCidade(m.consultaSemServico, unidade));
+      var servico = fmt(sv.tipo === 'esp' ? m.consultaEspecialidade : m.consultaExame, { nome: sv.tipo === 'esp' ? sv.nome.toLowerCase() : sv.nome });
+      return comOrigem(comCidade(m.consulta, unidade).replace('{servico}', servico));
+    }
+    return buildMessage(unidade, s.exames);
+  }
+
+  function buildPerguntaMessage(unidade, pergunta) {
+    return comOrigem(comCidade(DATA.mensagens.pergunta, unidade).replace('{pergunta}', pergunta));
   }
 
   function buildMessage(unidade, exameIds) {
@@ -153,15 +224,15 @@
       partes.push(m.tituloExames + '\n' + nomes.join('\n'));
     }
     partes.push(m.fechamento);
-    return partes.join('\n\n');
+    return comOrigem(partes.join('\n\n'));
   }
 
   function buildCardMessage(unidade) {
-    return comCidade(DATA.mensagens.card, unidade);
+    return comOrigem(comCidade(DATA.mensagens.card, unidade));
   }
 
   function buildDuvidaMessage(unidade) {
-    return comCidade(DATA.mensagens.duvida, unidade);
+    return comOrigem(comCidade(DATA.mensagens.duvida, unidade));
   }
 
   // Preparo dos exames marcados: os que têm instrução no data.js aparecem um a um;
@@ -172,7 +243,8 @@
     var itens = ids.filter(function (id) { return por[id]; })
       .map(function (id) { return { nome: achar(DATA.exames, 'id', id).nome, texto: por[id] }; });
     var semInstrucao = ids.some(function (id) { return !por[id]; });
-    return { mostrar: ids.length > 0, itens: itens, padrao: semInstrucao ? DATA.preparo.padrao : '' };
+    var padrao = semInstrucao ? semPendencia(DATA.preparo.padrao, DATA.textos.semPendencia.preparo) : '';
+    return { mostrar: ids.length > 0, itens: itens, padrao: padrao };
   }
 
   // Tamanho do bloco do grupo no bento: sem dado de procura, o critério é a quantidade de exames.
@@ -217,7 +289,9 @@
   }
 
   function paramsWhatsApp(s, origem) {
-    return { unit_id: s.unidadeId, exam_count: origem === 'barra' ? s.exames.length : 0, origem: origem };
+    // motivo vai ao GA (exames, pedido, consulta, coleta); a especialidade e os exames NÃO vão (dado de saúde).
+    var exames = origem === 'barra' && s.motivo === 'exames' ? s.exames.length : 0;
+    return { unit_id: s.unidadeId, exam_count: exames, origem: origem, motivo: origem === 'barra' ? s.motivo : origem };
   }
 
   var api = {
@@ -230,6 +304,11 @@
     distanciaKm: distanciaKm,
     unidadeMaisPerto: unidadeMaisPerto,
     buildMessage: buildMessage,
+    buildMensagem: buildMensagem,
+    buildPerguntaMessage: buildPerguntaMessage,
+    servicos: servicos,
+    semPendencia: semPendencia,
+    temPendencia: temPendencia,
     buildCardMessage: buildCardMessage,
     buildDuvidaMessage: buildDuvidaMessage,
     preparoDe: preparoDe,
@@ -306,20 +385,46 @@
     })]);
   }
 
-  // Ações de uma unidade (card e painel): WhatsApp com mensagem genérica, mapa e Instagram.
-  function acoesUnidade(u, classe) {
+  // Uma saída principal só (a barra): o painel e os cards não abrem WhatsApp nem Instagram.
+  // Card: "Escolher esta unidade" (leva ao passo 2) e "Como chegar". Painel: só "Como chegar".
+  function acoesUnidade(u, classe, comEscolher) {
     return el('div', { classe: classe }, [
-      linkExterno('botao botao--whats', buildWhatsAppUrl(u, buildCardMessage(u)), T.cardWhatsApp, { 'data-whats': u.id }),
+      comEscolher ? el('button', { type: 'button', classe: 'botao botao--escolher', 'data-action': 'unidade', 'data-id': u.id, 'data-origem': 'card', 'aria-pressed': 'false', texto: T.cardEscolher }) : null,
       linkExterno('botao botao--linha botao--mapa', buildMapsUrl(u), T.comoChegar),
-      linkExterno('link-insta', instagramUrl(u), T.instagramCurto, { 'aria-label': T.cardInstagram + ' @' + u.instagram }),
     ]);
   }
 
+  // Texto da página, sem colchetes de pendência para o visitante (ver config.mostrarPendencias).
+  function tx(chave) { return semPendencia(T[chave], (T.semPendencia || {})[chave]); }
+
   // Monta a estrutura UMA vez a partir do data.js. Depois só render() mexe em atributos e textos.
   function montar() {
-    $$('[data-t]').forEach(function (n) { n.textContent = T[n.getAttribute('data-t')]; });
+    $$('[data-t]').forEach(function (n) {
+      var t = tx(n.getAttribute('data-t'));
+      n.textContent = t;
+      if (t === '') n.hidden = true;
+    });
     $$('[data-alt]').forEach(function (n) { n.alt = T[n.getAttribute('data-alt')]; });
     $$('[data-t-aria]').forEach(function (n) { n.setAttribute('aria-label', T[n.getAttribute('data-t-aria')]); });
+
+    var cidadesTexto = DATA.unidades.map(function (u) { return u.cidade; });
+    var faixa = $('[data-slot="faixa"]');
+    T.faixa.forEach(function (t) { faixa.appendChild(el('li', { texto: fmt(t, { n: DATA.unidades.length }) })); });
+
+    var motivos = $('[data-slot="motivos"]');
+    DATA.motivos.forEach(function (m) {
+      motivos.appendChild(el('button', { type: 'button', classe: 'motivo', 'data-action': 'motivo', 'data-id': m.id, 'aria-pressed': 'false' }, [
+        el('span', { classe: 'motivo__nome', texto: m.nome }),
+        el('span', { classe: 'motivo__apoio', texto: m.apoio }),
+      ]));
+    });
+    var passos = $('[data-slot="pedido-passos"]');
+    T.pedidoPassos.forEach(function (t) { passos.appendChild(el('li', { texto: t })); });
+    servicos().forEach(function (sv) {
+      $('[data-slot="servicos-' + sv.tipo + '"]').appendChild(el('button', {
+        type: 'button', classe: 'servico', 'data-action': 'servico', 'data-id': sv.chave, 'aria-pressed': 'false', texto: sv.nome,
+      }));
+    });
 
     var cidades = $('[data-slot="cidades"]');
     DATA.unidades.forEach(function (u) {
@@ -376,31 +481,23 @@
           el('h3', { classe: 'card__nome', texto: u.rotulo }),
           el('p', { classe: 'card__endereco', texto: u.endereco }),
         ]),
-        acoesUnidade(u, 'card__acoes'),
+        acoesUnidade(u, 'card__acoes', true),
       ]));
     });
 
-    [['especialidades', T.especialidades], ['examesClinica', T.examesClinica]].forEach(function (par) {
-      var ul = $('[data-slot="' + par[0] + '"]');
-      par[1].forEach(function (t) { ul.appendChild(el('li', { texto: t })); });
+    var insta = $('[data-slot="instagrams"]');
+    DATA.unidades.forEach(function (u, i) {
+      if (i) insta.appendChild(doc.createTextNode(' · '));
+      insta.appendChild(linkExterno('link-insta', instagramUrl(u), u.cidade, { 'aria-label': T.cardInstagram + ' @' + u.instagram }));
     });
 
-    var cidadesTexto = DATA.unidades.map(function (u) { return u.cidade; });
-    cidadesTexto = cidadesTexto.slice(0, -1).join(', ') + ' e ' + cidadesTexto[cidadesTexto.length - 1];
-    var porque = $('[data-slot="porque"]');
-    T.porque.forEach(function (item, i) {
-      var vars = { n: DATA.unidades.length, cidades: cidadesTexto };
-      porque.appendChild(el('li', { classe: 'porque__item' + (i === 0 ? ' porque__item--grande' : '') }, [
-        el('h3', { classe: 'porque__titulo', texto: fmt(item.titulo, vars) }),
-        el('p', { classe: 'porque__texto', texto: fmt(item.texto, vars) }),
-      ]));
-    });
-
+    // Perguntas frequentes: cada resposta tem o seu "Perguntar no WhatsApp" (mensagem com a pergunta).
     var faq = $('[data-slot="faq"]');
-    T.faq.forEach(function (item) {
+    T.faq.forEach(function (item, i) {
       faq.appendChild(el('details', { classe: 'faq__item' }, [
         el('summary', { classe: 'faq__pergunta', texto: item.pergunta }),
-        el('p', { classe: 'faq__resposta', texto: item.resposta }),
+        el('p', { classe: 'faq__resposta', texto: semPendencia(item.resposta, item.semPendencia) }),
+        el('a', { classe: 'faq__whats', 'data-slot': 'faq-link', 'data-action': 'pergunta', 'data-i': String(i), href: '#unidade' }),
       ]));
     });
 
@@ -428,7 +525,7 @@
       el('p', { classe: 'painel__nome', texto: u.rotulo }),
       el('p', { classe: 'painel__endereco', texto: u.endereco }),
     ]));
-    corpo.appendChild(acoesUnidade(u, 'painel__acoes'));
+    corpo.appendChild(acoesUnidade(u, 'painel__acoes', false));
     // Troca de unidade com o painel já aberto: foto e endereço deslizam do lado da unidade nova.
     if (anterior) {
       var lado = DATA.unidades.indexOf(u) > DATA.unidades.indexOf(getUnidade(anterior)) ? 1 : -1;
@@ -446,7 +543,19 @@
     var porCidade = state.origem && state.origem.tipo === 'cidade';
 
     $$('[data-action="unidade"]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(!!(porCidade && b.getAttribute('data-id') === state.unidadeId)));
+      var eCard = b.getAttribute('data-origem') === 'card';
+      var on = !!((porCidade || eCard) && b.getAttribute('data-id') === state.unidadeId);
+      b.setAttribute('aria-pressed', String(on));
+      if (eCard) b.textContent = on ? T.cardEscolhida : T.cardEscolher;
+    });
+    $$('[data-action="motivo"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-id') === v.motivo)); });
+    $$('[data-motivo-painel]').forEach(function (p) { p.hidden = p.getAttribute('data-motivo-painel') !== v.motivo; });
+    $$('[data-action="servico"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-id') === v.servico)); });
+    $$('[data-slot="faq-link"]').forEach(function (a) {
+      a.href = v.hrefPerguntas[+a.getAttribute('data-i')];
+      a.textContent = v.unidade ? T.faqPerguntar : T.faqSemUnidade;
+      if (v.unidade) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+      else { a.removeAttribute('target'); a.removeAttribute('rel'); }
     });
     $('[data-slot="vizinhas"]').value = v.vizinhaEscolhida;
     var botaoLoc = $('[data-action="localizacao"]');
@@ -493,13 +602,11 @@
     });
     if (v.preparo.padrao) ulPrep.appendChild(el('li', { classe: 'pendencia', texto: v.preparo.padrao }));
 
-    var passos = [!!v.unidade, v.totalMarcados > 0, enviou];
+    var passos = [!!v.unidade, v.motivo !== 'exames' || v.totalMarcados > 0, enviou];
     $$('.progresso__passo').forEach(function (p, i) { p.classList.toggle('progresso__passo--feito', passos[i]); });
 
-    var n = v.totalMarcados;
     $('[data-slot="barra-unidade"]').textContent = v.unidade ? fmt(T.barraPara, { cidade: v.unidade.cidade }) : T.barraSemUnidadeApoio;
-    $('[data-slot="barra-contagem"]').textContent =
-      n === 0 ? T.barraNenhumExame : n === 1 ? T.barraUmExame : fmt(T.barraVariosExames, { n: n });
+    $('[data-slot="barra-contagem"]').textContent = v.resumo;
 
     var botao = $('[data-slot="barra-botao"]');
     botao.href = v.hrefBarra;
@@ -674,7 +781,7 @@
     root.navigator.geolocation.getCurrentPosition(
       function (pos) {
         // Só a unidade escolhida vai ao GA; a posição nunca sai do aparelho.
-        setState(acoes.localizacaoObtida(state, pos.coords.latitude, pos.coords.longitude)); mostrarPainel();
+        setState(acoes.localizacaoObtida(state, pos.coords.latitude, pos.coords.longitude)); guardarUnidade(state.unidadeId); irParaPasso2();
         track('unit_selected', { unit_id: state.unidadeId });
       },
       function () { setState(acoes.localizacaoFalhou(state)); },
@@ -682,10 +789,38 @@
     );
   }
 
-  // Depois de escolher por lista ou localização, traz o painel para a vista (as cidades ficam acima).
-  function mostrarPainel() {
-    var p = $('[data-slot="painel"]');
-    if (!p.hidden) p.scrollIntoView({ block: 'nearest' });
+  // Depois de escolher a unidade (cidade, lista, localização ou card), a página desce sozinha para o passo 2.
+  // Uma pausa curta deixa a pessoa ver a escolha marcada antes de rolar.
+  var timerPasso2 = null;
+  function irParaPasso2() {
+    clearTimeout(timerPasso2);
+    timerPasso2 = setTimeout(function () {
+      var alvo = $('#titulo-precisa');
+      var topo = alvo.getBoundingClientRect().top + (root.scrollY || root.pageYOffset || 0) - 16;
+      root.scrollTo({ top: topo, behavior: reduzirMovimento() ? 'auto' : 'smooth' });
+    }, 420);
+  }
+
+  // ---------- Unidade inicial: link da bio (?unidade=igaci) ou a última escolhida neste aparelho ----------
+  var CHAVE_UNIDADE = 'vitalize-unidade';
+  function guardarUnidade(id) {
+    try { if (id) root.localStorage.setItem(CHAVE_UNIDADE, id); } catch (e) { /* modo privado: sem memória */ }
+  }
+  function unidadeDaUrl() {
+    try {
+      var m = new RegExp('[?&]' + DATA.config.parametroUnidade + '=([^&#]+)').exec(root.location.search || '');
+      return m ? decodeURIComponent(m[1]).toLowerCase() : null;
+    } catch (e) { return null; }
+  }
+  function unidadeGuardada() {
+    try { return root.localStorage.getItem(CHAVE_UNIDADE); } catch (e) { return null; }
+  }
+  function aplicarUnidadeInicial() {
+    var daUrl = unidadeDaUrl();
+    if (daUrl && getUnidade(daUrl)) { state = acoes.unidadeInicial(state, daUrl, 'cidade'); guardarUnidade(daUrl); return 'link'; }
+    var salva = unidadeGuardada();
+    if (salva && getUnidade(salva)) { state = acoes.unidadeInicial(state, salva, 'cidade'); return 'salva'; }
+    return null;
   }
 
   function marcarEnvio() { enviou = true; render(); }
@@ -701,8 +836,17 @@
       case 'unidade':
         var painel = $('[data-slot="painel"]'), estavaFechado = painel.hidden;
         setState(acoes.selecionarUnidade(state, id));
-        if (estavaFechado) crescerDe(alvo, painel);
-        mostrarPainel(); track('unit_selected', { unit_id: id });
+        if (estavaFechado && alvo.getAttribute('data-origem') !== 'card') crescerDe(alvo, painel);
+        guardarUnidade(id); irParaPasso2(); track('unit_selected', { unit_id: id });
+        break;
+      case 'motivo':
+        setState(acoes.escolherMotivo(state, id));
+        track('motivo_selected', { unit_id: state.unidadeId, motivo: id });
+        break;
+      case 'servico': setState(acoes.escolherServico(state, id)); break;
+      case 'pergunta':
+        if (!state.unidadeId) { ev.preventDefault(); irParaCidades(); break; }
+        track('whatsapp_click', paramsWhatsApp(state, 'faq')); marcarEnvio();
         break;
       case 'localizacao': pedirLocalizacao(); break;
       case 'grupo': setState(acoes.alternarGrupo(state, id)); voarParaBarra(alvo, state.exames.length - antes); break;
@@ -731,7 +875,7 @@
       if (alvo.checked) voarParaBarra(alvo, 1);
     }
     if (alvo.getAttribute('data-slot') === 'vizinhas' && alvo.value) {
-      setState(acoes.escolherVizinha(state, alvo.value)); mostrarPainel(); track('unit_selected', { unit_id: state.unidadeId });
+      setState(acoes.escolherVizinha(state, alvo.value)); guardarUnidade(state.unidadeId); irParaPasso2(); track('unit_selected', { unit_id: state.unidadeId });
     }
   }
 
@@ -762,6 +906,7 @@
     if (iniciar.feito) return;
     iniciar.feito = true;
     montar();
+    var inicial = aplicarUnidadeInicial();
     render();
     reservarEspaco();
     iniciarCookies();
@@ -777,6 +922,7 @@
     doc.addEventListener('click', onClick);
     doc.addEventListener('change', onChange);
     $('[data-slot="barra-botao"]').addEventListener('click', onBarra);
+    if (inicial) track('unit_selected', { unit_id: state.unidadeId, origem: inicial });
   }
 
   root.VitalizeIniciar = iniciar;
