@@ -8,6 +8,13 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 
 O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
 
+## Estrutura "cartão de agendamento no topo" (dez/2026)
+- Escolhida pelo dono. Mesmo funil (cidade → o que precisa → WhatsApp), em no máximo 3 toques: cidade, "Check-up completo" e "Enviar no WhatsApp", tudo no cartão do topo.
+- Topo: título, apoio, faixa e (no computador) os 3 passos; ao lado (abaixo no celular) o cartão com cidade, motivo, check-up rápido e botão de envio, que espelha a barra fixa (mesmo href).
+- Abaixo: "Sua unidade", "Monte sua lista de exames" (grupos, preparo, exame por exame), "Clínica", "Outros jeitos de ser atendido" (pedido médico e coleta, com botão que escolhe o motivo), "Nossas unidades" e "Perguntas frequentes".
+- Marcar exame, grupo ou check-up passa o motivo para "Exames de sangue", para a mensagem nunca sair trocada.
+- A barra fixa continua sempre visível.
+
 ## Visual moderno (dez/2026)
 - Direção escolhida pelo dono: "clean saúde moderna", com dourado (#D4AF37, claro #F0D27A) no lugar do amarelo #FEE505. Diverge da regra "topo amarelo / bordas pretas de 2 a 3 px" do CLAUDE.md, por decisão do dono.
 - Fundo claro (#FAF7F0), cartões brancos com borda fina e sombra suave, cantos de 18 a 24 px, topo com brilho dourado suave.

@@ -284,6 +284,22 @@ var VITALIZE = {
     barraColeta: 'Coleta em casa',
     proximoPasso: 'Agora, o que você precisa?',
 
+    // Estrutura "cartão de agendamento no topo" (dez/2026)
+    heroApoio: 'Laboratório e clínica em {n} cidades do Agreste. Escolha a sua, diga o que precisa e receba valores e horários no WhatsApp.',
+    como: ['Escolha sua cidade', 'Diga o que precisa', 'Receba valores e horários no WhatsApp'],
+    agendaTitulo: 'Agende pelo WhatsApp',
+    agendaApoio: 'A mensagem chega pronta. Você só envia.',
+    agendaExamesLink: 'Escolher exames um por um',
+    agendaConsultaLink: 'Ver especialidades e exames da clínica',
+    agendaSemUnidade: 'Escolha sua cidade para enviar',
+    examesSobre: 'Exames de sangue',
+    examesTitulo: 'Monte sua lista de exames',
+    examesApoio: 'Toque num grupo para marcar todos de uma vez, ou abra a lista e escolha um por um.',
+    clinicaSobre: 'Clínica',
+    outrosTitulo: 'Outros jeitos de ser atendido',
+    querPedido: 'Quero mandar meu pedido',
+    querColeta: 'Quero coleta em casa',
+
     // Cards das unidades
     cardEscolher: 'Escolher esta unidade',
     cardEscolhida: 'Unidade escolhida',

@@ -26,93 +26,129 @@
   <!-- Barrinha de progresso: unidade, exames, WhatsApp. Decorativa: a barra de baixo já diz o estado. -->
   <div class="progresso" data-slot="progresso" aria-hidden="true"></div>
   <!-- Todos os textos e dados vêm de data.js. Este arquivo é só a estrutura. -->
-  <header class="topo" id="unidade">
-    <div class="topo__inner">
-      <img class="topo__logo" src="img/logo-vitalize.webp" srcset="img/logo-vitalize.webp 1x, img/logo-vitalize@2x.webp 2x" width="240" height="61" alt="" data-alt="logoAlt" fetchpriority="high">
-      <h1 class="topo__titulo" id="titulo-unidade" data-t="titulo"></h1>
-      <ul class="faixa" data-slot="faixa"></ul>
-      <p class="topo__apoio"><span class="passo" aria-hidden="true">1</span><span data-t="unidadeApoio"></span></p>
-      <div class="cidades" role="group" aria-labelledby="titulo-unidade" data-slot="cidades"></div>
-
-      <div class="outra">
-        <div class="outra__campo">
-          <label class="outra__rotulo" for="vizinhas" data-t="outraCidade"></label>
-          <select class="outra__select" id="vizinhas" data-slot="vizinhas"></select>
-        </div>
-        <button type="button" class="botao botao--linha botao--local" data-action="localizacao">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
-          <span data-t="usarLocalizacao"></span>
-        </button>
-        <p class="outra__aviso" data-t="localizacaoAviso"></p>
+  <header class="topo">
+    <div class="topo__inner hero">
+      <div class="hero__texto">
+        <img class="topo__logo" src="img/logo-vitalize.webp" srcset="img/logo-vitalize.webp 1x, img/logo-vitalize@2x.webp 2x" width="240" height="61" alt="" data-alt="logoAlt" fetchpriority="high">
+        <h1 class="topo__titulo" data-t="titulo"></h1>
+        <p class="hero__apoio" data-t="heroApoio"></p>
+        <ul class="faixa" data-slot="faixa"></ul>
+        <ol class="como" data-slot="como"></ol>
       </div>
-      <p class="status" role="status" data-slot="aviso-localizacao"></p>
 
-      <section class="painel" data-slot="painel" aria-labelledby="painel-titulo" hidden>
-        <h2 class="painel__titulo" id="painel-titulo" data-slot="painel-titulo"></h2>
-        <div class="painel__corpo" data-slot="painel-corpo"></div>
-      </section>
-    </div>
-  </header>
+      <!-- Cartão de agendamento: o funil inteiro (cidade, motivo, envio) num lugar só -->
+      <section class="agenda" id="unidade" aria-labelledby="agenda-titulo">
+        <div class="agenda__topo">
+          <h2 class="agenda__titulo" id="agenda-titulo" data-t="agendaTitulo"></h2>
+          <p class="agenda__apoio" data-t="agendaApoio"></p>
+        </div>
 
-  <main>
-    <section class="secao secao--exames" aria-labelledby="titulo-precisa">
-      <div class="secao__inner">
-        <h2 class="secao__titulo secao__titulo--passo" id="titulo-precisa"><span class="passo" aria-hidden="true">2</span><span data-t="precisaTitulo"></span></h2>
-        <p class="secao__apoio" data-t="precisaApoio"></p>
+        <p class="agenda__passo" id="titulo-unidade"><span class="passo" aria-hidden="true">1</span><span data-t="unidadeApoio"></span></p>
+        <div class="cidades" role="group" aria-labelledby="titulo-unidade" data-slot="cidades"></div>
+
+        <div class="outra">
+          <div class="outra__campo">
+            <label class="outra__rotulo" for="vizinhas" data-t="outraCidade"></label>
+            <select class="outra__select" id="vizinhas" data-slot="vizinhas"></select>
+          </div>
+          <button type="button" class="botao botao--linha botao--local" data-action="localizacao">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+            <span data-t="usarLocalizacao"></span>
+          </button>
+          <p class="outra__aviso" data-t="localizacaoAviso"></p>
+        </div>
+        <p class="status" role="status" data-slot="aviso-localizacao"></p>
+
+        <p class="agenda__passo" id="titulo-precisa"><span class="passo" aria-hidden="true">2</span><span data-t="precisaTitulo"></span></p>
         <div class="motivos" role="group" aria-labelledby="titulo-precisa" data-slot="motivos"></div>
 
-        <div class="motivo-painel" data-motivo-painel="exames">
-          <button type="button" class="checkup" data-action="checkup" aria-pressed="false">
-            <span class="marca marca--grande" aria-hidden="true"></span>
+        <div class="agenda__dica" data-motivo-painel="exames">
+          <button type="button" class="checkup checkup--compacto" data-action="checkup" aria-pressed="false">
+            <span class="marca" aria-hidden="true"></span>
             <span class="checkup__texto">
               <span class="checkup__nome" data-t="checkupBotao"></span>
               <span class="checkup__apoio" data-t="checkupApoio"></span>
             </span>
           </button>
-
-          <div class="grupos" data-slot="grupos"></div>
-
-          <section class="preparo" data-slot="preparo" aria-labelledby="preparo-titulo" hidden>
-            <h3 class="preparo__titulo" id="preparo-titulo" data-t="preparoTitulo"></h3>
-            <ul class="preparo__lista" data-slot="preparo-lista"></ul>
-            <p class="preparo__apoio" data-t="preparoApoio"></p>
-          </section>
-
-          <button type="button" class="detalhes-toggle" data-action="lista" aria-expanded="false" aria-controls="lista-exames"></button>
-          <div class="lista" id="lista-exames" data-slot="lista" hidden></div>
+          <a class="agenda__link" href="#exames" data-t="agendaExamesLink"></a>
         </div>
+        <div class="agenda__dica" data-motivo-painel="pedido" hidden><p data-t="pedidoTexto"></p></div>
+        <div class="agenda__dica" data-motivo-painel="consulta" hidden><p data-t="consultaApoio"></p><a class="agenda__link" href="#clinica" data-t="agendaConsultaLink"></a></div>
+        <div class="agenda__dica" data-motivo-painel="coleta" hidden><p data-t="coletaTexto"></p></div>
 
-        <div class="motivo-painel" data-motivo-painel="pedido" hidden>
-          <div class="aviso-bloco">
-            <h3 class="aviso-bloco__titulo" data-t="pedidoTitulo"></h3>
-            <p data-t="pedidoTexto"></p>
-            <ol class="aviso-bloco__passos" data-slot="pedido-passos"></ol>
+        <a class="agenda__enviar barra__botao" data-slot="agenda-botao" href="#unidade"><span class="barra__icone" aria-hidden="true"></span><span data-slot="agenda-texto"></span></a>
+        <p class="agenda__nota" data-slot="agenda-resumo"></p>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <div class="secao__inner secao__inner--painel">
+      <section class="painel" data-slot="painel" aria-labelledby="painel-titulo" hidden>
+        <h2 class="painel__titulo" id="painel-titulo" data-slot="painel-titulo"></h2>
+        <div class="painel__corpo" data-slot="painel-corpo"></div>
+      </section>
+    </div>
+
+    <section class="secao secao--exames" id="exames" aria-labelledby="titulo-exames">
+      <div class="secao__inner">
+        <p class="secao__sobre" data-t="examesSobre"></p>
+        <h2 class="secao__titulo" id="titulo-exames" data-t="examesTitulo"></h2>
+        <p class="secao__apoio" data-t="examesApoio"></p>
+        <button type="button" class="checkup" data-action="checkup" aria-pressed="false">
+          <span class="marca marca--grande" aria-hidden="true"></span>
+          <span class="checkup__texto">
+            <span class="checkup__nome" data-t="checkupBotao"></span>
+            <span class="checkup__apoio" data-t="checkupApoio"></span>
+          </span>
+        </button>
+        <div class="grupos" data-slot="grupos"></div>
+
+        <section class="preparo" data-slot="preparo" aria-labelledby="preparo-titulo" hidden>
+          <h3 class="preparo__titulo" id="preparo-titulo" data-t="preparoTitulo"></h3>
+          <ul class="preparo__lista" data-slot="preparo-lista"></ul>
+          <p class="preparo__apoio" data-t="preparoApoio"></p>
+        </section>
+
+        <button type="button" class="detalhes-toggle" data-action="lista" aria-expanded="false" aria-controls="lista-exames"></button>
+        <div class="lista" id="lista-exames" data-slot="lista" hidden></div>
+      </div>
+    </section>
+
+    <section class="secao secao--clinica" id="clinica" aria-labelledby="titulo-clinica">
+      <div class="secao__inner">
+        <p class="secao__sobre" data-t="clinicaSobre"></p>
+        <h2 class="secao__titulo" id="titulo-clinica" data-t="clinicaTitulo"></h2>
+        <p class="secao__apoio" data-t="clinicaApoio"></p>
+        <div class="clinica__grade">
+          <div class="clinica__bloco">
+            <h3 class="servicos__sub" data-t="especialidadesTitulo"></h3>
+            <div class="servicos" role="group" data-slot="servicos-esp"></div>
           </div>
-        </div>
-
-        <div class="motivo-painel" data-motivo-painel="consulta" hidden>
-          <h3 class="clinica__sub" data-t="consultaTitulo"></h3>
-          <p class="secao__apoio" data-t="consultaApoio"></p>
-          <h4 class="servicos__sub" data-t="especialidadesTitulo"></h4>
-          <div class="servicos" role="group" data-slot="servicos-esp"></div>
-          <h4 class="servicos__sub" data-t="examesClinicaTitulo"></h4>
-          <div class="servicos" role="group" data-slot="servicos-exame"></div>
-        </div>
-
-        <div class="motivo-painel" data-motivo-painel="coleta" hidden>
-          <div class="aviso-bloco">
-            <h3 class="aviso-bloco__titulo" data-t="coletaTitulo"></h3>
-            <p data-t="coletaTexto"></p>
+          <div class="clinica__bloco">
+            <h3 class="servicos__sub" data-t="examesClinicaTitulo"></h3>
+            <div class="servicos" role="group" data-slot="servicos-exame"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="secao secao--faq" aria-labelledby="titulo-faq">
+    <section class="secao secao--outros" aria-labelledby="titulo-outros">
       <div class="secao__inner">
-        <h2 class="secao__titulo" id="titulo-faq" data-t="faqTitulo"></h2>
-        <p class="secao__apoio" data-t="faqApoio"></p>
-        <div class="faq" data-slot="faq"></div>
+        <h2 class="secao__titulo" id="titulo-outros" data-t="outrosTitulo"></h2>
+        <div class="outros">
+          <div class="aviso-bloco">
+            <h3 class="aviso-bloco__titulo" data-t="pedidoTitulo"></h3>
+            <p data-t="pedidoTexto"></p>
+            <ol class="aviso-bloco__passos" data-slot="pedido-passos"></ol>
+            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="pedido" aria-pressed="false" data-t="querPedido"></button>
+          </div>
+          <div class="aviso-bloco aviso-bloco--ouro">
+            <h3 class="aviso-bloco__titulo" data-t="coletaTitulo"></h3>
+            <p data-t="coletaTexto"></p>
+            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="coleta" aria-pressed="false" data-t="querColeta"></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -130,6 +166,14 @@
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
+      </div>
+    </section>
+
+    <section class="secao secao--faq" aria-labelledby="titulo-faq">
+      <div class="secao__inner">
+        <h2 class="secao__titulo" id="titulo-faq" data-t="faqTitulo"></h2>
+        <p class="secao__apoio" data-t="faqApoio"></p>
+        <div class="faq" data-slot="faq"></div>
       </div>
     </section>
   </main>

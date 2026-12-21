@@ -805,3 +805,104 @@ html { scroll-padding-bottom: calc(var(--barra-altura) + 20px); }
 .progresso__passo { background: rgba(27, 22, 8, .08); }
 .progresso__passo::after { background: var(--dourado); }
 .voo { border: 0; background: var(--dourado); box-shadow: var(--sombra-alta); }
+
+/* =====================================================================
+   ESTRUTURA "CARTÃO DE AGENDAMENTO NO TOPO" (dez/2026)
+   O funil inteiro (cidade, o que precisa, enviar) fica num cartão no topo.
+   Abaixo: exames em detalhe, clínica, outros jeitos, unidades e dúvidas.
+   ===================================================================== */
+.hero { max-width: 1120px; display: grid; gap: 22px; }
+.hero__apoio { margin-top: 12px; color: var(--oliva); font-size: 1.0625rem; max-width: 46ch; }
+.como { display: none; }
+
+.agenda {
+  scroll-margin-top: 12px;
+  padding: 18px;
+  border: 1px solid var(--linha); border-radius: 28px;
+  background: var(--branco);
+  box-shadow: var(--sombra-alta);
+}
+.agenda__titulo { font-size: 1.4rem; }
+.agenda__apoio { margin-top: 2px; color: var(--oliva); font-size: .95rem; }
+.agenda__passo { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.0625rem; line-height: 1.25; }
+.agenda__passo .passo { width: 28px; height: 28px; font-size: .95rem; }
+.agenda .cidades { margin-top: 10px; gap: 8px; }
+.agenda .cidade { min-height: 52px; box-shadow: 0 1px 2px rgba(27, 22, 8, .05); background: var(--creme); }
+.agenda .cidade[aria-pressed="true"] { background: var(--dourado); }
+.agenda .outra { margin-top: 12px; }
+.agenda .outra__rotulo { font-size: .95rem; }
+.agenda .outra__select { box-shadow: none; min-height: 48px; }
+.agenda .botao--local { box-shadow: none; }
+.agenda .motivos { margin-top: 10px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.agenda .motivo { min-height: 60px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(27, 22, 8, .05); background: var(--creme); }
+.agenda .motivo[aria-pressed="true"] { background: var(--preto); }
+.agenda .motivo__nome { font-size: .95rem; }
+.agenda .motivo__apoio { font-size: .78rem; }
+.agenda__dica { margin-top: 12px; display: grid; gap: 4px; }
+.agenda__dica p { color: var(--oliva); font-size: .95rem; }
+.agenda__dica:not([hidden]) { animation: entrar .22s ease-out; }
+.checkup--compacto { margin-top: 0; min-height: 60px; padding: 10px 14px; gap: 12px; border-radius: 18px; box-shadow: var(--sombra); }
+.checkup--compacto .checkup__nome { font-size: 1.1rem; }
+.checkup--compacto .checkup__apoio { font-size: .85rem; }
+.agenda__link {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--preto); font-weight: 700; font-size: .95rem;
+  text-decoration: underline; text-decoration-color: var(--amarelo); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.agenda__link::after { content: '↓'; margin-left: 6px; text-decoration: none; }
+.barra__botao.agenda__enviar {
+  display: flex; width: 100%; max-width: none; margin-top: 14px;
+  min-height: 56px; font-size: 1.1rem; white-space: normal;
+}
+.barra__botao.agenda__enviar[data-estado="sem-unidade"] { background: var(--preto); color: var(--ouro-claro); box-shadow: none; }
+.agenda__nota { margin-top: 8px; text-align: center; font-size: .875rem; font-weight: 600; color: var(--oliva); }
+.agenda__nota:empty { display: none; }
+
+/* Painel "Sua unidade" logo abaixo do topo */
+.secao__inner--painel .painel { margin: 8px 0 0; }
+
+/* Seções */
+.secao__sobre { margin-bottom: 6px; color: var(--ouro-texto); font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.secao--clinica, .secao--unidades { background: var(--branco); }
+.secao--faq { background: var(--creme); }
+.faq__item { background: var(--branco); }
+.clinica__grade { margin-top: 20px; display: grid; gap: 12px; }
+.clinica__bloco { padding: 16px 18px 18px; border: 1px solid var(--linha); border-radius: 22px; background: var(--creme); }
+.clinica__bloco .servicos__sub { margin-top: 0; }
+.outros { margin-top: 20px; display: grid; gap: 12px; }
+.outros .aviso-bloco { margin-top: 0; display: flex; flex-direction: column; }
+.aviso-bloco--ouro { background: var(--ouro-suave); border-color: rgba(212, 175, 55, .6); }
+.aviso-bloco__acao { margin-top: 16px; align-self: flex-start; }
+.aviso-bloco__acao[aria-pressed="true"] { background: var(--preto); color: var(--ouro-claro); border-color: var(--preto); }
+
+@media (min-width: 560px) {
+  .agenda { padding: 24px; }
+  .agenda .cidades { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) {
+  .agenda .motivos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .clinica__grade, .outros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .topo__inner.hero { padding-top: 28px; padding-bottom: 56px; }
+  .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: start; }
+  .hero__texto { padding-top: 24px; position: sticky; top: 24px; }
+  .topo__titulo { font-size: clamp(2.8rem, 4.4vw, 3.6rem); }
+  .hero__apoio { font-size: 1.2rem; margin-top: 16px; }
+  .como { display: grid; gap: 14px; margin: 32px 0 0; padding: 0; list-style: none; counter-reset: como; }
+  .como li { counter-increment: como; display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .como li::before {
+    content: counter(como); flex: none; display: grid; place-items: center;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--branco); border: 1px solid var(--linha); box-shadow: var(--sombra);
+    font: 800 .95rem/1 var(--titulo); color: var(--ouro-texto);
+  }
+  .agenda .cidades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agenda .motivos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agenda .outra { grid-template-columns: minmax(0, 1fr); }
+  .agenda .botao--local { justify-self: start; }
+}
+.checkup[aria-pressed="mixed"] > .marca { border-color: rgba(255, 255, 255, .85); }
+.checkup[aria-pressed="mixed"] > .marca::after { background: var(--ouro-claro); }
+.agenda .cidade { padding-left: 38px; font-size: .97rem; }
+.agenda .cidade::before { left: 12px; }
