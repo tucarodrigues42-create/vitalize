@@ -17,7 +17,7 @@ Documentos de cada etapa em `/mnt/project-files/etapas/` (fora do repositório).
 - SEO: title/description novos, Open Graph completo, JSON-LD gerado do `data.js` (`montarJsonLd`), `robots.txt`.
 - QA: barra fixa como região acessível, links do Instagram com 44 px, logo de reserva decorativo. Lighthouse celular 99/100/100/100, axe sem violações.
 - Deploy: `vercel.json` com CSP (hashes dos scripts inline), HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy e atalhos `/<unidade>` → `/?unidade=<id>`. `tests/vercel.test.js` avisa se um script inline mudar sem atualizar o hash.
-- Novas pendências: razão social/encarregado de dados e canal de privacidade em `privacidade.html` ([A CONFIRMAR]); Google Business Profile por unidade (recomendação).
+- Novas pendências: razão social/encarregado de dados e canal de privacidade em `privacidade.html` (hoje o texto não cita e manda falar pelo WhatsApp da unidade; nenhum colchete aparece ao público); Google Business Profile por unidade (recomendação).
 
 ## Design system (dez/2026)
 Tokens únicos no `:root` do início de `public/styles.css`: dourado #D4AF37 (ação), dourado de texto #7A5F14, preto #1B1608, oliva #5A5238, creme #FAF7F0, sucesso #1F6B3A, erro #A3261B; escala tipográfica `--fs-*`, espaços `--e1` a `--e8` (base 4 px), cantos 12/20/28 px, sombras suaves e durações `--rapido/--medio/--lento`. Dourado nunca é cor de texto sobre fundo claro. `--amarelo` continua existindo só como apelido de `--ouro`.
