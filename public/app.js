@@ -352,7 +352,25 @@
     vitaminas: 'M9.2 19.6a4.1 4.1 0 0 1-5.8-5.8l6.4-6.4a4.1 4.1 0 0 1 5.8 5.8ZM6.6 10.6l5.8 5.8M17.5 3.5v4M15.5 5.5h4',
     inflamacao: 'M12 3.5c.6 3.3 5.5 5.2 5.5 10.2a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4 2.4-5 .1 2.2 1 3.4 2.3 3.6-.5-3.2.1-6 .8-8.8Z',
   };
+  // Ícones das especialidades e exames da clínica (pelo nome no data.js). Nome sem ícone: usa o "geral".
+  var ICONES_SERVICO = {
+    'Clínico geral': 'M8 3.5v5a4 4 0 0 0 8 0v-5M12 12.5v3a4 4 0 0 0 8 0v-1.5M20 12.5a1.5 1.5 0 1 0 0-.01',
+    'Pediatria': 'M12 4.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6M9.5 6.5l-2-2M14.5 6.5l2-2',
+    'Dermatologia': 'M12 3.5c-3 4-6 7.4-6 10.9a6 6 0 0 0 12 0c0-3.5-3-6.9-6-10.9ZM9.5 14.5h.01M13 12h.01M13.5 16.5h.01',
+    'Nutrição': 'M12 7c-1.5-2-5-2.2-6.3.8C4.4 11 6.5 18.5 9.5 19.5c1 .4 1.7-.3 2.5-.3s1.5.7 2.5.3c3-1 5.1-8.5 3.8-11.7C17 4.8 13.5 5 12 7ZM12 7c0-1.8.8-3 2.5-3.5',
+    'Psicologia': 'M12 20v-3.5M9 16.5c-3.5 0-5-2.5-5-5.5a7 7 0 0 1 14 0v1.5l1.5 2.5H18v1.5H9ZM11 8.5a2 2 0 1 1 2 2v1',
+    'Eletrocardiograma': 'M3 12.5h4l2-5 3 10 2.5-7 1.5 2h5',
+    'Holter e MAPA 24h': 'M12 4.5a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8.5v4l2.5 2',
+    'Espirometria': 'M12 3.5v7M12 10.5c-1-1.5-6-2-7 3s0 6.5 2.5 6.5 4.5-3 4.5-6.5M12 10.5c1-1.5 6-2 7 3s0 6.5-2.5 6.5-4.5-3-4.5-6.5',
+    'Ultrassonografias': 'M5 7.5a9 9 0 0 1 14 0M7.5 10.5a5.5 5.5 0 0 1 9 0M12 13.5v6M9.5 19.5h5',
+    'Citologia': 'M10 3.5h4M11 3.5v5L6.5 17a2 2 0 0 0 1.8 3h7.4a2 2 0 0 0 1.8-3L13 8.5v-5M8.5 14.5h7',
+  };
   var SVGNS = 'http://www.w3.org/2000/svg';
+  function iconeServico(nome) {
+    var svg = icone('geral'); svg.setAttribute('class', 'servico__icone');
+    if (ICONES_SERVICO[nome]) svg.firstChild.setAttribute('d', ICONES_SERVICO[nome]);
+    return svg;
+  }
   function icone(id) {
     var svg = doc.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '26'); svg.setAttribute('height', '26');
@@ -398,6 +416,63 @@
   function tx(chave) { return semPendencia(T[chave], (T.semPendencia || {})[chave]); }
 
   // Monta a estrutura UMA vez a partir do data.js. Depois só render() mexe em atributos e textos.
+  // ---------- Mapa das unidades (região do Agreste, com Alagoas inteira no canto) ----------
+  // Pontos pelo centro de cada cidade (coordenadas do data.js). Cada ponto é um botão que escolhe a unidade.
+  function montarMapa() {
+    var alvo = $('[data-slot="mapa"]'), G = root.VITALIZE_MAPA;
+    if (!alvo || !G) return;
+    var j = G.janela, cosLat = Math.cos(((j.norte + j.sul) / 2) * Math.PI / 180);
+    var W = 400, k = W / ((j.leste - j.oeste) * cosLat), H = Math.round((j.norte - j.sul) * k);
+    function px(lon, lat) { return [(lon - j.oeste) * cosLat * k, (j.norte - lat) * k]; }
+    function caminho(f) { return G.contorno.map(function (p, i) { var q = f(p[0], p[1]); return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('') + 'Z'; }
+    function svgEl(tag, a) { var n = doc.createElementNS(SVGNS, tag); for (var c in a) n.setAttribute(c, a[c]); return n; }
+
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'mapa__desenho', 'aria-hidden': 'true', focusable: 'false' });
+    var defs = svgEl('defs', {});
+    var pad = svgEl('pattern', { id: 'mapa-pontos', width: '10', height: '10', patternUnits: 'userSpaceOnUse' });
+    pad.appendChild(svgEl('circle', { cx: '1.5', cy: '1.5', r: '1.1', class: 'mapa__ponto-grade' }));
+    defs.appendChild(pad); svg.appendChild(defs);
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, class: 'mapa__fundo' }));
+    svg.appendChild(svgEl('path', { d: caminho(px), class: 'mapa__estado' }));
+    svg.appendChild(svgEl('path', { d: caminho(px), class: 'mapa__grade', fill: 'url(#mapa-pontos)' }));
+    var matriz = DATA.unidades[0], m = px(matriz.coordenadas.lon, matriz.coordenadas.lat);
+    DATA.unidades.forEach(function (u, i) {
+      var p = px(u.coordenadas.lon, u.coordenadas.lat);
+      if (i) svg.appendChild(svgEl('line', { x1: m[0], y1: m[1], x2: p[0], y2: p[1], class: 'mapa__linha' }));
+    });
+    DATA.unidades.forEach(function (u) {
+      var p = px(u.coordenadas.lon, u.coordenadas.lat);
+      svg.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 14, class: 'mapa__halo' }));
+    });
+
+    // Alagoas inteira, pequena, com o retângulo da região mostrada
+    var b = G.contorno.reduce(function (a, p) { return [Math.min(a[0], p[0]), Math.max(a[1], p[0]), Math.max(a[2], p[1]), Math.min(a[3], p[1])]; }, [180, -180, -90, 90]);
+    var kM = 96 / ((b[1] - b[0]) * cosLat), hM = Math.round((b[2] - b[3]) * kM);
+    function pxM(lon, lat) { return [(lon - b[0]) * cosLat * kM, (b[2] - lat) * kM]; }
+    var mini = svgEl('svg', { viewBox: '-2 -2 100 ' + (hM + 4), class: 'mapa__mini', 'aria-hidden': 'true', focusable: 'false' });
+    mini.appendChild(svgEl('path', { d: caminho(pxM), class: 'mapa__mini-estado' }));
+    var a1 = pxM(j.oeste, j.norte), a2 = pxM(j.leste, j.sul);
+    mini.appendChild(svgEl('rect', { x: a1[0], y: a1[1], width: a2[0] - a1[0], height: a2[1] - a1[1], rx: 2, class: 'mapa__mini-janela' }));
+
+    var pinos = el('ul', { classe: 'mapa__pinos', 'aria-label': T.mapaTitulo });
+    DATA.unidades.forEach(function (u) {
+      var p = px(u.coordenadas.lon, u.coordenadas.lat), lado = (G.rotulos && G.rotulos[u.id]) || 'd';
+      pinos.appendChild(el('li', { classe: 'mapa__pino mapa__pino--' + lado, style: 'left:' + (p[0] / W * 100).toFixed(2) + '%;top:' + (p[1] / H * 100).toFixed(2) + '%' }, [
+        el('button', { type: 'button', classe: 'mapa__botao', 'data-action': 'unidade', 'data-id': u.id, 'data-origem': 'mapa', 'aria-pressed': 'false' }, [
+          el('span', { classe: 'mapa__marca', 'aria-hidden': 'true' }),
+          el('span', { classe: 'mapa__nome', texto: u.cidade }),
+        ]),
+      ]));
+    });
+
+    alvo.appendChild(el('div', { classe: 'mapa__cabecalho' }, [
+      el('h3', { classe: 'mapa__titulo', texto: T.mapaTitulo }),
+      el('p', { classe: 'mapa__apoio', texto: T.mapaApoio }),
+    ]));
+    alvo.appendChild(el('div', { classe: 'mapa__area', style: 'aspect-ratio:' + W + '/' + H }, [svg, pinos, mini]));
+    alvo.appendChild(el('p', { classe: 'mapa__nota', texto: T.mapaNota }));
+  }
+
   // ---------- Dados estruturados (JSON-LD, Schema.org) a partir do data.js ----------
   // Gerados aqui para não repetir dados no HTML. URLs absolutas a partir do endereço atual
   // (funciona no domínio da Vercel e no domínio próprio, quando houver).
@@ -447,6 +522,7 @@
 
   function montar() {
     montarJsonLd();
+    montarMapa();
     $$('[data-t]').forEach(function (n) {
       var t = tx(n.getAttribute('data-t'));
       n.textContent = fmt(t, { n: DATA.unidades.length });
@@ -473,8 +549,8 @@
     T.pedidoPassos.forEach(function (t) { passos.appendChild(el('li', { texto: t })); });
     servicos().forEach(function (sv) {
       $('[data-slot="servicos-' + sv.tipo + '"]').appendChild(el('button', {
-        type: 'button', classe: 'servico', 'data-action': 'servico', 'data-id': sv.chave, 'aria-pressed': 'false', texto: sv.nome,
-      }));
+        type: 'button', classe: 'servico', 'data-action': 'servico', 'data-id': sv.chave, 'aria-pressed': 'false',
+      }, [iconeServico(sv.nome), el('span', { classe: 'servico__nome', texto: sv.nome })]));
     });
 
     var cidades = $('[data-slot="cidades"]');
@@ -594,8 +670,8 @@
     var porCidade = state.origem && state.origem.tipo === 'cidade';
 
     $$('[data-action="unidade"]').forEach(function (b) {
-      var eCard = b.getAttribute('data-origem') === 'card';
-      var on = !!((porCidade || eCard) && b.getAttribute('data-id') === state.unidadeId);
+      var eCard = b.getAttribute('data-origem') === 'card', eMapa = b.getAttribute('data-origem') === 'mapa';
+      var on = !!((porCidade || eCard || eMapa) && b.getAttribute('data-id') === state.unidadeId);
       b.setAttribute('aria-pressed', String(on));
       if (eCard) b.textContent = on ? T.cardEscolhida : T.cardEscolher;
     });

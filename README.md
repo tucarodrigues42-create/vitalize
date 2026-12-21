@@ -8,6 +8,15 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 
 O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
 
+## Pacote visual (21/12/2026)
+Decisão do dono ("pacote visual completo"), bloco "PACOTE VISUAL" no fim de `styles.css`:
+- Topo: painel com a fachada real de Arapiraca e o mascote (`img/hero/arapiraca-480|900.webp`). **Exceção aprovada** à regra "nenhuma foto acima da dobra".
+- Ritmo: Clínica em preto e dourado, "Outros jeitos" em faixa dourada, rodapé escuro, textura leve no fundo.
+- Ícones das especialidades e exames da clínica (`ICONES_SERVICO` no `app.js`, pelo nome do `data.js`); ícones dos grupos em ladrilho dourado.
+- Mapa das unidades (`mapa.js` = contorno de Alagoas e lado dos rótulos; desenho em `montarMapa`). Pontos pelo centro da cidade, não pelo endereço. Cada ponto escolhe a unidade.
+- Cards com a foto em cima (4:3); sem foto, fundo dourado com logo. No computador, mapa à esquerda e cards à direita.
+- Lighthouse celular: 97/100/100/100.
+
 ## Reforma em 10 etapas (21/12/2026)
 Documentos de cada etapa em `/mnt/project-files/etapas/` (fora do repositório). Resumo do que mudou no código:
 - Textos: "Dúvidas comuns", novos textos em `data.js` (querConsulta, naoAchouCidade, privacidadeLink, cookiesSaibaMais, bloco `seo`); removido "Por que a Vitalize" (não aparecia).
