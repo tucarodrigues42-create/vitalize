@@ -973,3 +973,38 @@ html { scroll-padding-bottom: calc(var(--barra-altura) + 20px); }
 .simples--centro .simples__unidades li + li { margin-top: 0; }
 .simples__unidades .botao { width: 100%; text-decoration: none; color: var(--preto); }
 .simples__voltar::before { display: none; }
+
+/* =====================================================================
+   ETAPA 6 (dez/2026) · microinterações
+   Regras: só transform e opacity (leve na GPU), durações dos tokens,
+   e tudo some com prefers-reduced-motion (regra global no início do arquivo).
+   ===================================================================== */
+/* "Falta escolher a cidade": um brilho dourado em volta dos botões */
+@keyframes chamar {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+  35% { box-shadow: 0 0 0 6px rgba(212, 175, 55, .55); }
+}
+.cidades.chamar .cidade { animation: chamar .7s var(--facil) 2; }
+@media (prefers-reduced-motion: reduce) {
+  /* Sem animação, o aviso vira uma borda fixa enquanto a classe existe */
+  .cidades.chamar .cidade { box-shadow: 0 0 0 3px var(--ouro); }
+}
+
+/* Botão principal: brilho que passa uma vez no hover (computador) */
+.botao--whats, .barra__botao, .agenda__enviar { position: relative; overflow: hidden; }
+.botao--whats::after, .barra__botao::after, .agenda__enviar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+@media (hover: hover) {
+  .botao--whats:hover::after, .barra__botao:hover::after, .agenda__enviar:hover::after { transform: translateX(110%); transition: transform var(--lento) var(--facil); }
+  .outra-caixa__abrir:hover, .rodape__link:hover, .cookies__link:hover { text-decoration-color: var(--preto); }
+  .simples__unidades .botao:hover { transform: translateY(-2px); box-shadow: var(--sombra-alta); }
+}
+
+/* "Não achou sua cidade?": conteúdo entra suave ao abrir */
+.outra-caixa[open] > .outra { animation: entrar var(--medio) var(--facil); }
+
+/* Toque: retorno imediato em tudo que é clicável */
+.motivo:active, .card .botao:active, .clinica__acao:active, .aviso-bloco__acao:active { transform: scale(.98); }

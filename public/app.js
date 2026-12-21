@@ -909,9 +909,18 @@
     if (foco) foco.focus({ preventScroll: true });
   }
   function irParaCidades() {
-    $('#unidade').scrollIntoView({ block: 'start' });
+    $('#unidade').scrollIntoView({ block: 'start', behavior: reduzirMovimento() ? 'auto' : 'smooth' });
     var primeiro = $('[data-action="unidade"]');
     if (primeiro) primeiro.focus({ preventScroll: true });
+    chamarAtencao($('[data-slot="cidades"]'));
+  }
+  // Feedback de "falta isto": os botões de cidade brilham uma vez (sem movimento se a pessoa pediu menos movimento).
+  function chamarAtencao(alvo) {
+    if (!alvo) return;
+    alvo.classList.remove('chamar');
+    void alvo.offsetWidth; // reinicia a animação
+    alvo.classList.add('chamar');
+    setTimeout(function () { alvo.classList.remove('chamar'); }, 1400);
   }
 
   // Reserva no fim da página exatamente a altura da barra.
