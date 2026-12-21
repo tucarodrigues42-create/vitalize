@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Sitemap: adicionar quando houver domínio próprio (precisa de URL absoluta).

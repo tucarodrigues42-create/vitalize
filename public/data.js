@@ -208,6 +208,12 @@ var VITALIZE = {
     porExame: {},
   },
 
+  // Busca e compartilhamento (title e description também estão no <head> do index.html, iguais a estes).
+  seo: {
+    titulo: 'Vitalize Clínica e Laboratório | Arapiraca e Agreste de AL',
+    descricao: 'Laboratório e clínica em 6 cidades do Agreste de Alagoas. Escolha sua unidade, marque os exames e agende pelo WhatsApp com a mensagem pronta.',
+  },
+
   // Todos os textos da página, para o cliente revisar num lugar só.
   textos: {
     titulo: 'Escolha sua cidade e fale com a Vitalize no WhatsApp',

@@ -398,7 +398,55 @@
   function tx(chave) { return semPendencia(T[chave], (T.semPendencia || {})[chave]); }
 
   // Monta a estrutura UMA vez a partir do data.js. Depois só render() mexe em atributos e textos.
+  // ---------- Dados estruturados (JSON-LD, Schema.org) a partir do data.js ----------
+  // Gerados aqui para não repetir dados no HTML. URLs absolutas a partir do endereço atual
+  // (funciona no domínio da Vercel e no domínio próprio, quando houver).
+  function montarJsonLd() {
+    if (!doc.head || !root.location) return;
+    var base = root.location.origin + '/';
+    var org = {
+      '@type': 'MedicalOrganization',
+      '@id': base + '#vitalize',
+      name: T.logoAlt,
+      url: base,
+      logo: base + 'img/apple-touch-icon.png',
+      image: base + 'img/og.png',
+      description: DATA.seo && DATA.seo.descricao,
+      areaServed: { '@type': 'State', name: 'Alagoas' },
+      department: [],
+    };
+    var grafo = [org];
+    DATA.unidades.forEach(function (u) {
+      var partes = u.endereco.split(' · CEP ');
+      var local = {
+        '@type': ['MedicalClinic', 'DiagnosticLab'],
+        '@id': base + '#unidade-' + u.id,
+        name: T.logoAlt + ' · ' + u.cidade,
+        url: base + '?' + DATA.config.parametroUnidade + '=' + u.id,
+        image: u.foto && u.foto.arquivo ? base + u.foto.arquivo : undefined,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: partes[0],
+          addressLocality: u.cidade,
+          addressRegion: 'AL',
+          postalCode: partes[1] || undefined,
+          addressCountry: 'BR',
+        },
+        sameAs: ['https://www.instagram.com/' + u.instagram + '/'],
+        telephone: u.whatsapp.modo === 'numero' && u.whatsapp.numero ? '+' + u.whatsapp.numero : undefined,
+        parentOrganization: { '@id': org['@id'] },
+      };
+      org.department.push({ '@id': local['@id'] });
+      grafo.push(local);
+    });
+    var tag = doc.createElement('script');
+    tag.type = 'application/ld+json';
+    tag.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo });
+    doc.head.appendChild(tag);
+  }
+
   function montar() {
+    montarJsonLd();
     $$('[data-t]').forEach(function (n) {
       var t = tx(n.getAttribute('data-t'));
       n.textContent = fmt(t, { n: DATA.unidades.length });
