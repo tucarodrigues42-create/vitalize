@@ -8,6 +8,14 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 
 O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
 
+## Visual moderno (dez/2026)
+- Direção escolhida pelo dono: "clean saúde moderna", com dourado (#D4AF37, claro #F0D27A) no lugar do amarelo #FEE505. Diverge da regra "topo amarelo / bordas pretas de 2 a 3 px" do CLAUDE.md, por decisão do dono.
+- Fundo claro (#FAF7F0), cartões brancos com borda fina e sombra suave, cantos de 18 a 24 px, topo com brilho dourado suave.
+- Dourado só como preenchimento (texto escuro por cima); para texto dourado sobre claro usa-se #7A5F14 (contraste ≥ 4.5:1).
+- Barra do WhatsApp vira pílula escura flutuando no rodapé; a página reserva a altura dela + 20 px.
+- Tudo em um bloco no fim de styles.css ("VISUAL MODERNO"), fácil de reverter.
+- Pendência: favicon e imagem Open Graph ainda usam o amarelo.
+
 ## Decisões visuais (Etapa 2)
 - Fontes hospedadas no próprio site (`public/fonts`, subconjunto latino em WOFF2): nenhuma requisição ao Google antes do aceite de cookies.
 - Botões de cidade em 2 colunas no celular (3 a partir de 560 px), com bolinha de seleção; o escolhido fica preto com texto amarelo.
