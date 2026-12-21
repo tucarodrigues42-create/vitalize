@@ -8,6 +8,17 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 
 O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
 
+## Reforma em 10 etapas (21/12/2026)
+Documentos de cada etapa em `/mnt/project-files/etapas/` (fora do repositório). Resumo do que mudou no código:
+- Textos: "Dúvidas comuns", novos textos em `data.js` (querConsulta, naoAchouCidade, privacidadeLink, cookiesSaibaMais, bloco `seo`); removido "Por que a Vitalize" (não aparecia).
+- Front-end: "Não achou sua cidade?" (`<details>`) recolhe cidades vizinhas e localização; botão "Quero uma consulta"; botões "Quero…" sobem ao cartão com foco no botão principal; páginas `privacidade.html` e `404.html`.
+- Movimento: cidades brilham quando falta escolher a cidade; brilho no hover do botão principal; tudo desligado com "reduzir movimento".
+- Back-end: nenhum (decisão registrada na Etapa 7).
+- SEO: title/description novos, Open Graph completo, JSON-LD gerado do `data.js` (`montarJsonLd`), `robots.txt`.
+- QA: barra fixa como região acessível, links do Instagram com 44 px, logo de reserva decorativo. Lighthouse celular 99/100/100/100, axe sem violações.
+- Deploy: `vercel.json` com CSP (hashes dos scripts inline), HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy e atalhos `/<unidade>` → `/?unidade=<id>`. `tests/vercel.test.js` avisa se um script inline mudar sem atualizar o hash.
+- Novas pendências: razão social/encarregado de dados e canal de privacidade em `privacidade.html` ([A CONFIRMAR]); Google Business Profile por unidade (recomendação).
+
 ## Design system (dez/2026)
 Tokens únicos no `:root` do início de `public/styles.css`: dourado #D4AF37 (ação), dourado de texto #7A5F14, preto #1B1608, oliva #5A5238, creme #FAF7F0, sucesso #1F6B3A, erro #A3261B; escala tipográfica `--fs-*`, espaços `--e1` a `--e8` (base 4 px), cantos 12/20/28 px, sombras suaves e durações `--rapido/--medio/--lento`. Dourado nunca é cor de texto sobre fundo claro. `--amarelo` continua existindo só como apelido de `--ouro`.
 
@@ -24,7 +35,7 @@ Tokens únicos no `:root` do início de `public/styles.css`: dourado #D4AF37 (a�
 - Dourado só como preenchimento (texto escuro por cima); para texto dourado sobre claro usa-se #7A5F14 (contraste ≥ 4.5:1).
 - Barra do WhatsApp vira pílula escura flutuando no rodapé; a página reserva a altura dela + 20 px.
 - Tudo em um bloco no fim de styles.css ("VISUAL MODERNO"), fácil de reverter.
-- Pendência: favicon e imagem Open Graph ainda usam o amarelo.
+- Favicon e imagem Open Graph refeitos em dourado na Etapa 8 (21/12/2026).
 
 ## Decisões visuais (Etapa 2)
 - Fontes hospedadas no próprio site (`public/fonts`, subconjunto latino em WOFF2): nenhuma requisição ao Google antes do aceite de cookies.
