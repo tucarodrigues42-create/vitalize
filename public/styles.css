@@ -927,3 +927,49 @@ html { scroll-padding-bottom: calc(var(--barra-altura) + 20px); }
 .checkup[aria-pressed="mixed"] > .marca::after { background: var(--ouro-claro); }
 .agenda .cidade { padding-left: 38px; font-size: .97rem; }
 .agenda .cidade::before { left: 12px; }
+
+/* =====================================================================
+   ETAPA 5 (dez/2026) · "Não achou sua cidade?", ação da clínica,
+   links de privacidade. Usa só os tokens do design system.
+   ===================================================================== */
+.outra-caixa { margin-top: var(--e3); }
+.outra-caixa__abrir {
+  display: inline-flex; align-items: center; gap: var(--e2); min-height: 44px;
+  font-weight: 700; color: var(--ouro-texto); cursor: pointer; list-style: none;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  border-radius: var(--raio-p);
+}
+.outra-caixa__abrir::-webkit-details-marker { display: none; }
+.outra-caixa__abrir::after {
+  content: ""; width: 8px; height: 8px; margin-top: -3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform var(--rapido) var(--facil);
+}
+.outra-caixa[open] > .outra-caixa__abrir::after { transform: rotate(225deg); margin-top: 3px; }
+.agenda .outra-caixa .outra { margin-top: var(--e2); }
+
+.clinica__acao { margin-top: var(--e5); width: 100%; }
+@media (min-width: 560px) { .clinica__acao { width: auto; } }
+
+.rodape__links { margin-top: var(--e2); font-size: var(--fs-p); }
+.rodape__link, .cookies__link { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: var(--ouro); text-underline-offset: 3px; }
+.rodape__link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Páginas simples (/privacidade e /404): sem barra fixa, coluna de leitura. */
+.pagina-simples { padding-bottom: 0; background: var(--creme); }
+.simples__topo { padding: var(--e5) var(--respiro) 0; max-width: var(--coluna); margin: 0 auto; }
+.simples__marca { display: inline-block; border-radius: var(--raio-p); }
+.simples__marca img { width: 160px; height: auto; }
+.simples { max-width: var(--coluna); margin: 0 auto; padding: var(--e6) var(--respiro) var(--e8); }
+.simples__titulo { font-size: var(--fs-h2); line-height: var(--lh-titulo); }
+.simples__apoio { margin-top: var(--e3); color: var(--oliva); }
+.simples h2 { margin-top: var(--e6); font-size: var(--fs-h3); }
+.simples p, .simples ul { margin-top: var(--e3); }
+.simples ul { padding-left: 1.2em; }
+.simples li + li { margin-top: var(--e2); }
+.simples__voltar { margin-top: var(--e6); width: 100%; text-decoration: none; }
+@media (min-width: 560px) { .simples__voltar { width: auto; } }
+.simples--centro .simples__unidades { list-style: none; padding: 0; display: grid; gap: var(--e3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.simples--centro .simples__unidades li + li { margin-top: 0; }
+.simples__unidades .botao { width: 100%; text-decoration: none; color: var(--preto); }
+.simples__voltar::before { display: none; }

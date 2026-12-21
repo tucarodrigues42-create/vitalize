@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página não encontrada · Vitalize Clínica e Laboratório</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#D4AF37">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="preload" href="/fonts/bricolage-grotesque-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/data.js"></script>
+</head>
+<body class="pagina-simples">
+  <header class="simples__topo">
+    <a class="simples__marca" href="/"><img src="/img/logo-vitalize.webp" srcset="/img/logo-vitalize.webp 1x, /img/logo-vitalize@2x.webp 2x" width="200" height="51" alt="Vitalize Clínica e Laboratório, voltar ao início"></a>
+  </header>
+  <main class="simples simples--centro">
+    <h1 class="simples__titulo">Página não encontrada</h1>
+    <p class="simples__apoio">O link pode estar errado ou a página mudou de lugar.</p>
+    <a class="botao botao--whats simples__voltar" href="/#unidade">Voltar ao início</a>
+    <h2>Ou vá direto para a sua unidade</h2>
+    <ul class="simples__unidades" data-slot="unidades-404"></ul>
+  </main>
+  <script>
+    // Os atalhos vêm de data.js (única fonte dos dados).
+    (function () {
+      var lista = document.querySelector('[data-slot="unidades-404"]');
+      if (!lista || typeof VITALIZE === 'undefined') return;
+      VITALIZE.unidades.forEach(function (u) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = '/?' + VITALIZE.config.parametroUnidade + '=' + encodeURIComponent(u.id);
+        a.className = 'botao botao--linha';
+        a.textContent = u.rotulo || u.cidade;
+        li.appendChild(a); lista.appendChild(li);
+      });
+    })();
+  </script>
+</body>
+</html>

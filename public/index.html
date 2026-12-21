@@ -46,6 +46,8 @@
         <p class="agenda__passo" id="titulo-unidade"><span class="passo" aria-hidden="true">1</span><span data-t="unidadeApoio"></span></p>
         <div class="cidades" role="group" aria-labelledby="titulo-unidade" data-slot="cidades"></div>
 
+        <details class="outra-caixa" data-slot="outra-caixa">
+          <summary class="outra-caixa__abrir" data-t="naoAchouCidade"></summary>
         <div class="outra">
           <div class="outra__campo">
             <label class="outra__rotulo" for="vizinhas" data-t="outraCidade"></label>
@@ -57,6 +59,7 @@
           </button>
           <p class="outra__aviso" data-t="localizacaoAviso"></p>
         </div>
+        </details>
         <p class="status" role="status" data-slot="aviso-localizacao"></p>
 
         <p class="agenda__passo" id="titulo-precisa"><span class="passo" aria-hidden="true">2</span><span data-t="precisaTitulo"></span></p>
@@ -130,6 +133,7 @@
             <div class="servicos" role="group" data-slot="servicos-exame"></div>
           </div>
         </div>
+        <button type="button" class="botao botao--linha clinica__acao" data-action="motivo" data-id="consulta" data-subir aria-pressed="false" data-t="querConsulta"></button>
       </div>
     </section>
 
@@ -141,12 +145,12 @@
             <h3 class="aviso-bloco__titulo" data-t="pedidoTitulo"></h3>
             <p data-t="pedidoTexto"></p>
             <ol class="aviso-bloco__passos" data-slot="pedido-passos"></ol>
-            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="pedido" aria-pressed="false" data-t="querPedido"></button>
+            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="pedido" data-subir aria-pressed="false" data-t="querPedido"></button>
           </div>
           <div class="aviso-bloco aviso-bloco--ouro">
             <h3 class="aviso-bloco__titulo" data-t="coletaTitulo"></h3>
             <p data-t="coletaTexto"></p>
-            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="coleta" aria-pressed="false" data-t="querColeta"></button>
+            <button type="button" class="botao botao--linha aviso-bloco__acao" data-action="motivo" data-id="coleta" data-subir aria-pressed="false" data-t="querColeta"></button>
           </div>
         </div>
       </div>
@@ -184,6 +188,7 @@
       <div>
         <p data-t="rodape"></p>
         <p class="rodape__insta"><span data-t="instagramRodape"></span>: <span data-slot="instagrams"></span></p>
+        <p class="rodape__links"><a class="rodape__link" href="privacidade" data-t="privacidadeLink"></a></p>
         <button type="button" class="link-botao" data-action="cookies-preferencias" data-slot="cookies-preferencias" data-t="cookiesPreferencias" hidden></button>
       </div>
     </div>
@@ -193,7 +198,7 @@
     <!-- Aviso de cookies: dentro da barra fixa, acima dela, para nunca cobri-la; a página reserva a altura das duas. -->
     <section class="cookies" data-slot="cookies" aria-labelledby="cookies-titulo" hidden>
       <div class="cookies__inner">
-        <p class="cookies__texto"><strong id="cookies-titulo" data-t="cookiesTitulo"></strong> <span data-t="cookiesTexto"></span></p>
+        <p class="cookies__texto"><strong id="cookies-titulo" data-t="cookiesTitulo"></strong> <span data-t="cookiesTexto"></span> <a class="cookies__link" href="privacidade" data-t="cookiesSaibaMais"></a></p>
         <div class="cookies__acoes">
           <button type="button" class="botao cookies__aceitar" data-action="cookies-aceitar" data-t="cookiesAceitar"></button>
           <button type="button" class="botao cookies__recusar" data-action="cookies-recusar" data-t="cookiesRecusar"></button>

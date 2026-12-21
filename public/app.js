@@ -561,6 +561,9 @@
       else { a.removeAttribute('target'); a.removeAttribute('rel'); }
     });
     $('[data-slot="vizinhas"]').value = v.vizinhaEscolhida;
+    // "Não achou sua cidade?" abre sozinho quando a unidade veio da lista de vizinhas ou da localização.
+    var caixa = $('[data-slot="outra-caixa"]');
+    if (caixa && (v.vizinhaEscolhida || state.localizacao !== 'parado' || (state.origem && state.origem.tipo === 'gps'))) caixa.open = true;
     var botaoLoc = $('[data-action="localizacao"]');
     botaoLoc.disabled = v.buscando;
     botaoLoc.setAttribute('aria-busy', String(v.buscando));
@@ -853,6 +856,7 @@
       case 'motivo':
         setState(acoes.escolherMotivo(state, id));
         track('motivo_selected', { unit_id: state.unidadeId, motivo: id });
+        if (alvo.hasAttribute('data-subir')) subirParaCartao();
         break;
       case 'servico': setState(acoes.escolherServico(state, id)); break;
       case 'pergunta':
@@ -895,6 +899,14 @@
     if (state.unidadeId) { track('whatsapp_click', paramsWhatsApp(state, 'barra')); marcarEnvio(); return; }
     ev.preventDefault();
     irParaCidades();
+  }
+  // Botões "Quero…" fora do cartão: marcam o motivo e voltam ao cartão, com o foco
+  // no botão principal (ou na 1ª cidade, se ainda não há unidade).
+  function subirParaCartao() {
+    var cartao = $('#unidade');
+    cartao.scrollIntoView({ block: 'start', behavior: reduzirMovimento() ? 'auto' : 'smooth' });
+    var foco = state.unidadeId ? $('[data-slot="agenda-botao"]') : $('[data-action="unidade"]');
+    if (foco) foco.focus({ preventScroll: true });
   }
   function irParaCidades() {
     $('#unidade').scrollIntoView({ block: 'start' });
