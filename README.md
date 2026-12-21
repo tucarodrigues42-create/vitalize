@@ -8,6 +8,9 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 
 O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
 
+## Design system (dez/2026)
+Tokens únicos no `:root` do início de `public/styles.css`: dourado #D4AF37 (ação), dourado de texto #7A5F14, preto #1B1608, oliva #5A5238, creme #FAF7F0, sucesso #1F6B3A, erro #A3261B; escala tipográfica `--fs-*`, espaços `--e1` a `--e8` (base 4 px), cantos 12/20/28 px, sombras suaves e durações `--rapido/--medio/--lento`. Dourado nunca é cor de texto sobre fundo claro. `--amarelo` continua existindo só como apelido de `--ouro`.
+
 ## Estrutura "cartão de agendamento no topo" (dez/2026)
 - Escolhida pelo dono. Mesmo funil (cidade → o que precisa → WhatsApp), em no máximo 3 toques: cidade, "Check-up completo" e "Enviar no WhatsApp", tudo no cartão do topo.
 - Topo: título, apoio, faixa e (no computador) os 3 passos; ao lado (abaixo no celular) o cartão com cidade, motivo, check-up rápido e botão de envio, que espelha a barra fixa (mesmo href).

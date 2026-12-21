@@ -16,24 +16,64 @@
 }
 
 :root {
-  --amarelo: #FEE505;
-  --preto: #1B1608;
-  --creme: #FFFBE6;
-  --oliva: #4A4328;
-  --branco: #FFFFFF;
+  /* =========================================================
+     DESIGN SYSTEM · Vitalize (dez/2026) · única fonte dos tokens
+     Detalhes e regras de uso: README, seção "Design system".
+     ========================================================= */
 
+  /* Cor · marca */
+  --ouro: #D4AF37;               /* primária: preenche ações (texto escuro por cima, 8.6:1) */
+  --ouro-claro: #F0D27A;         /* topo do gradiente dos botões, número dos passos */
+  --ouro-suave: #FBF1D3;         /* fundo de item marcado */
+  --ouro-texto: #7A5F14;         /* dourado para TEXTO sobre fundo claro (5.6:1 no creme) */
+  --preto: #1B1608;              /* secundária: texto, botão escuro */
+  --oliva: #5A5238;              /* texto de apoio (7.3:1 no creme) */
+  /* Cor · fundos e linhas */
+  --creme: #FAF7F0;              /* fundo da página */
+  --branco: #FFFFFF;             /* cartões */
+  --linha: rgba(27, 22, 8, .10);
+  --linha-forte: rgba(27, 22, 8, .18);
+  /* Cor · estados */
+  --sucesso: #1F6B3A;            /* texto/ícone de confirmação (6.5:1 no branco) */
+  --sucesso-fundo: #E6F3EA;
+  --erro: #A3261B;               /* texto/ícone de erro (7.4:1 no branco) */
+  --erro-fundo: #FBE9E7;
+  --aviso-fundo: #FFF6DA;
+  /* Compatibilidade: o CSS antigo chama o dourado de --amarelo */
+  --amarelo: var(--ouro);
+  --dourado: linear-gradient(180deg, var(--ouro-claro) 0%, var(--ouro) 100%);
+
+  /* Tipografia: Bricolage Grotesque 800 (títulos) + Figtree 400 a 700 (texto) */
   --titulo: 'Bricolage Grotesque', 'Arial Black', system-ui, sans-serif;
   --texto: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Escala (razão ~1.25, fluida nos títulos) */
+  --fs-mini: .8125rem;           /* 13 px: etiquetas */
+  --fs-p: .9375rem;              /* 15 px: apoio */
+  --fs-base: 1.0625rem;          /* 17 px: corpo */
+  --fs-h3: 1.25rem;              /* 20 px */
+  --fs-h2: clamp(1.75rem, 6vw, 2.5rem);
+  --fs-h1: clamp(2rem, 8.4vw, 3.4rem);
+  --lh-titulo: 1.04;
+  --lh-texto: 1.5;
 
-  --borda: 3px solid var(--preto);
-  --borda-fina: 2px solid var(--preto);
-  --raio: 18px;
-  --raio-pilula: 999px;
-  --sombra: 0 4px 0 var(--preto);
+  /* Espaço: base 4 px */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 64px;
+  --respiro: 20px;               /* margem lateral (32 px a partir de 560 px) */
+  --coluna: 720px;
+
+  /* Bordas, cantos e sombras */
+  --borda: 1px solid var(--linha);
+  --borda-fina: 1px solid var(--linha);
+  --raio-p: 12px; --raio: 20px; --raio-g: 28px; --raio-pilula: 999px;
+  --sombra: 0 1px 2px rgba(27, 22, 8, .05), 0 6px 20px -8px rgba(27, 22, 8, .14);
+  --sombra-alta: 0 2px 4px rgba(27, 22, 8, .06), 0 18px 40px -16px rgba(27, 22, 8, .28);
+  --sombra-ouro: 0 6px 16px -8px rgba(122, 95, 20, .7);
+
+  /* Movimento */
+  --facil: cubic-bezier(.2, .8, .2, 1);
+  --rapido: .15s; --medio: .25s; --lento: .5s;
 
   --barra-altura: 88px; /* atualizado pelo JS com a altura real da barra */
-  --respiro: 20px;
-  --coluna: 720px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -47,8 +87,8 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-t
 body {
   margin: 0;
   font-family: var(--texto);
-  font-size: 1.0625rem;
-  line-height: 1.5;
+  font-size: var(--fs-base);
+  line-height: var(--lh-texto);
   color: var(--preto);
   background: var(--creme);
   padding-bottom: var(--barra-altura); /* altura real da barra fixa, já com a safe-area */
@@ -625,26 +665,7 @@ ul { margin: 0; padding: 0; list-style: none; }
    e sombras suaves no lugar das bordas pretas grossas e sombras duras.
    Só troca a aparência: estrutura, textos e dados seguem iguais.
    ===================================================================== */
-:root {
-  --amarelo: #D4AF37;            /* dourado: preenchimentos de ação (texto escuro por cima) */
-  --ouro-claro: #F0D27A;
-  --ouro-suave: #FBF1D3;         /* fundo de item marcado */
-  --ouro-texto: #7A5F14;         /* dourado escuro para texto sobre claro (contraste ≥ 4.5) */
-  --preto: #1B1608;
-  --creme: #FAF7F0;              /* fundo da página */
-  --branco: #FFFFFF;
-  --oliva: #5A5238;
-  --linha: rgba(27, 22, 8, .10);
-  --linha-forte: rgba(27, 22, 8, .18);
-
-  --borda: 1px solid var(--linha);
-  --borda-fina: 1px solid var(--linha);
-  --raio: 20px;
-  --sombra: 0 1px 2px rgba(27, 22, 8, .05), 0 6px 20px -8px rgba(27, 22, 8, .14);
-  --sombra-alta: 0 2px 4px rgba(27, 22, 8, .06), 0 18px 40px -16px rgba(27, 22, 8, .28);
-  --dourado: linear-gradient(180deg, var(--ouro-claro) 0%, var(--amarelo) 100%);
-  --facil: cubic-bezier(.2, .8, .2, 1);
-}
+/* Tokens movidos para o :root do início do arquivo (design system). */
 
 body { background: var(--creme); }
 h1, h2, h3 { letter-spacing: -0.025em; }
