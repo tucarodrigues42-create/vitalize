@@ -381,7 +381,7 @@
     }
     return el('div', { classe: classe + ' foto--vazia', title: T.fotoEmBreve }, [el('img', {
       src: 'img/logo-vitalize-120.webp', srcset: 'img/logo-vitalize-120.webp 1x, img/logo-vitalize.webp 2x',
-      width: '240', height: '61', loading: 'lazy', decoding: 'async', alt: T.logoAlt,
+      width: '240', height: '61', loading: 'lazy', decoding: 'async', alt: '', // decorativo: o nome da unidade já está no card
     })]);
   }
 

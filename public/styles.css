@@ -1008,3 +1008,6 @@ html { scroll-padding-bottom: calc(var(--barra-altura) + 20px); }
 
 /* Toque: retorno imediato em tudo que é clicável */
 .motivo:active, .card .botao:active, .clinica__acao:active, .aviso-bloco__acao:active { transform: scale(.98); }
+
+/* ETAPA 9 · QA: alvos de toque de pelo menos 44 px nos links do Instagram do rodapé */
+.rodape__insta .link-insta { min-height: 44px; }
