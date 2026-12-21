@@ -242,7 +242,7 @@ var VITALIZE = {
     cardSelecionada: 'Sua unidade',
     cardInstagram: 'Ver no Instagram',
     instagramCurto: 'Instagram',
-    unidadesApoio: 'Endereço e como chegar. Toque em "Escolher esta unidade" para mandar a mensagem para ela.',
+    unidadesApoio: 'Veja o endereço e como chegar. Toque em "Escolher esta unidade" e a mensagem vai para ela.',
     contadorCards: '{n} de {m}',
     unidadeAnterior: 'Unidade anterior',
     proximaUnidade: 'Próxima unidade',
@@ -289,7 +289,7 @@ var VITALIZE = {
     como: ['Escolha sua cidade', 'Diga o que precisa', 'Receba valores e horários no WhatsApp'],
     agendaTitulo: 'Agende pelo WhatsApp',
     agendaApoio: 'A mensagem chega pronta. Você só envia.',
-    agendaExamesLink: 'Escolher exames um por um',
+    agendaExamesLink: 'Escolher exame por exame',
     agendaConsultaLink: 'Ver especialidades e exames da clínica',
     agendaSemUnidade: 'Escolha sua cidade para enviar',
     examesSobre: 'Exames de sangue',
@@ -299,6 +299,10 @@ var VITALIZE = {
     outrosTitulo: 'Outros jeitos de ser atendido',
     querPedido: 'Quero mandar meu pedido',
     querColeta: 'Quero coleta em casa',
+    querConsulta: 'Quero uma consulta',
+    naoAchouCidade: 'Não achou sua cidade?',
+    privacidadeLink: 'Política de privacidade',
+    cookiesSaibaMais: 'Saiba mais',
 
     // Cards das unidades
     cardEscolher: 'Escolher esta unidade',
@@ -328,18 +332,9 @@ var VITALIZE = {
     preparoTitulo: 'Preparo dos exames marcados',
     preparoApoio: 'Na dúvida, pergunte no WhatsApp antes de ir.',
 
-    // "Por que a Vitalize": só fatos confirmados. {n} e {cidades} vêm da lista de unidades.
-    porqueTitulo: 'Por que a Vitalize',
-    porque: [
-      { titulo: '{n} unidades no Agreste', texto: '{cidades}.' },
-      { titulo: 'Exames e consultas', texto: 'Laboratório para exames de sangue e clínica com especialistas.' },
-      { titulo: 'Tudo pelo WhatsApp', texto: 'Escolha a unidade, marque os exames e mande a mensagem pronta.' },
-      { titulo: 'Coleta em casa', texto: 'Chame no WhatsApp para combinar.' },
-      { titulo: 'Segunda a sábado', texto: '[HORÁRIOS POR UNIDADE — A CONFIRMAR]' },
-    ],
 
     // Perguntas frequentes. Respostas entre colchetes precisam ser confirmadas com o cliente.
-    faqTitulo: 'Perguntas frequentes',
+    faqTitulo: 'Dúvidas comuns',
     faq: [
       // semPendencia: o que aparece enquanto a resposta não for confirmada (config.mostrarPendencias = false).
       { pergunta: 'Quanto custa?', resposta: 'Os valores a gente passa pelo WhatsApp, de acordo com os exames ou a consulta.' },
