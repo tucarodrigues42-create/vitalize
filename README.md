@@ -14,6 +14,7 @@ Aprovada pelo dono ("publique esse"). Substitui o visual anterior; as seções m
 - **Pedido somado:** exames, check-ups, um serviço da clínica, coleta e pedido médico vão na mesma mensagem.
 - **Cores** (24/12/2026, pedido do dono): fundo marfim e branco. Dourado metálico só na abertura, no check-up completo e no fecho; fora deles, dourado marca botão de ação e item escolhido, e sobre o metal o botão inverte para tinta. Textura nova, mais clara (menos marrom).
 - **Vídeo no celular** (24/12/2026, pedido do dono): `img/topo-celular.mp4`, com corte próprio por cena (rostos inteiros) e bordas esfumadas em CSS. Sem o fecho da câmera na bancada e com a cena da coleta em câmera lenta. Do tablet em diante vale `img/topo.mp4`.
+- **Card da cidade** (24/12/2026, pedido do dono): ao escolher a cidade, sobe um card com a unidade, os check-ups, pedido médico, coleta, atalhos para consulta e lista de exames, e o botão do WhatsApp. Textos em `data.js > estudio.card`. Quem chega pelo link da bio só vê o card se tocar em "Marcar exames ou consulta".
 - **Mensagens prontas** (24/12/2026, pedido do dono): abertura com a cidade, um bloco com título em negrito por assunto, a pergunta e "Vim pelo site.". Textos em `data.js > mensagens`. Troca o modelo do CLAUDE.md.
 - **Card da unidade:** leva o que já foi marcado; a mensagem genérica só vale sem nada marcado (muda a regra do CLAUDE.md, aprovado pelo dono em 24/12/2026).
 - **Testes:** `node tests/links.test.js`, `node tests/estado.test.js` e `node tests/vercel.test.js`.

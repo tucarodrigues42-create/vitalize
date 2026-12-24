@@ -52,7 +52,7 @@
           <!-- Quem chega pelo link da unidade ou volta ao site vê isto no lugar da lista de cidades. -->
           <div class="direto" id="direto" hidden>
             <p class="escolha__chamada" data-e="direto"></p>
-            <div class="direto__acoes"><a class="botao botao--ouro" href="#checkup" data-e="diretoSeguir"></a><button type="button" class="botao botao--linha" data-acao="trocar" data-e="trocarCidade"></button></div>
+            <div class="direto__acoes"><button type="button" class="botao botao--ouro" data-acao="abrirCard" data-e="diretoSeguir"></button><button type="button" class="botao botao--linha" data-acao="trocar" data-e="trocarCidade"></button></div>
           </div>
           <p class="escolha__aviso" id="aviso" role="status"></p>
         </div>
@@ -139,6 +139,21 @@
       <a class="botao botao--ouro" id="barra-zap" data-zap="barra" href="#unidade"></a>
     </div>
   </div>
+
+  <!-- Sobe quando a pessoa escolhe a cidade: confirma a unidade e já deixa marcar e enviar daqui. -->
+  <dialog class="conferir subir" id="card" aria-labelledby="card-cidade">
+    <div class="subir__unidade">
+      <div class="subir__foto" id="card-foto"></div>
+      <div><p class="subir__marca" id="card-marca"></p><h2 class="medio" id="card-cidade" tabindex="-1"></h2><p class="suave" id="card-endereco"></p>
+        <button type="button" class="risco" data-acao="trocar" data-e="trocarCidade"></button></div>
+      <button type="button" class="subir__fechar" id="card-fechar"></button>
+    </div>
+    <h3 class="subir__pergunta" id="card-pergunta"></h3>
+    <p class="subir__rotulo" id="card-checkup"></p>
+    <div class="subir__pessoas" id="card-pessoas" role="group" aria-labelledby="card-checkup"></div>
+    <div class="subir__opcoes" id="card-opcoes"></div>
+    <div class="subir__pe"><p id="card-resumo" role="status"></p><a class="botao botao--ouro" id="card-zap" data-zap="barra" href="#unidade"></a></div>
+  </dialog>
 
   <dialog class="conferir" id="conferir" aria-labelledby="t-conferir">
     <h2 class="medio" id="t-conferir" data-t="conferirTitulo"></h2>

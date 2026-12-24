@@ -27,7 +27,7 @@
     });
   }
   var DESENHOS = {
-    seta: 'M7 17 17 7M8 7h9v9', mais: 'M12 5v14M5 12h14', desce: 'M12 5v14M6 13l6 6 6-6', antes: 'm15 6-6 6 6 6', depois: 'm9 6 6 6-6 6', baixo: 'm6 9 6 6 6-6', certo: 'm5 12.500 4.500 4.500L19 7.500',
+    seta: 'M7 17 17 7M8 7h9v9', mais: 'M12 5v14M5 12h14', desce: 'M12 5v14M6 13l6 6 6-6', antes: 'm15 6-6 6 6 6', depois: 'm9 6 6 6-6 6', baixo: 'm6 9 6 6 6-6', fecha: 'M6 6l12 12M18 6 6 18', certo: 'm5 12.500 4.500 4.500L19 7.500',
     zap: 'M4 20l1.300-4.200A8.300 8.300 0 1 1 8.400 18.800Z',
   };
   function icone(nome) {
@@ -67,6 +67,18 @@
         el('span', { class: 'pessoa__palco', 'data-quadros': c.quadros, 'data-folha': c.folha || '' }, [el('img', { class: 'pessoa__parado', src: c.imagem, width: 480, height: 565, alt: '' })]),
         el('strong', { texto: c.nome }), el('span', { class: 'pessoa__apoio', texto: c.apoio }), el('span', { class: 'pessoa__acao' }),
       ]));
+    });
+    $('card-pergunta').textContent = E.card.pergunta; $('card-checkup').textContent = E.card.checkup;
+    $('card-fechar').append(icone('fecha')); $('card-fechar').setAttribute('aria-label', E.card.fechar);
+    D.checkups.forEach(function (c) {
+      $('card-pessoas').append(el('button', { type: 'button', class: 'mini', 'data-acao': 'pessoa', 'data-id': c.id }, [
+        el('img', { src: c.imagem, width: 480, height: 565, alt: '', loading: 'lazy' }), el('strong', { texto: c.nome })]));
+    });
+    E.card.opcoes.forEach(function (o) {
+      var dentro = [el('span', {}, [el('strong', { texto: o.nome }), el('span', { texto: o.apoio })])];
+      $('card-opcoes').append(o.para
+        ? el('a', { class: 'caminho', href: '#' + o.para }, dentro.concat(icone('depois')))
+        : el('button', { type: 'button', class: 'caminho', 'data-acao': o.marca }, dentro.concat(el('i', { class: 'caixa' }))));
     });
     // Na tela, os dois grupos maiores vêm primeiro: enchem a coluna da esquerda no computador.
     D.grupos.slice().sort(function (a, b) { return (b.exames.length > 3) - (a.exames.length > 3); }).forEach(function (g) {
@@ -149,10 +161,25 @@
     $('lojas-conta').textContent = troca(E.posicao, { n: i + 1, m: total });
     $('lojas-antes').disabled = i === 0; $('lojas-depois').disabled = i === total - 1;
   }
+  // Card da cidade: a foto só é trocada quando a unidade muda.
+  function desenharCard(v, u) {
+    $('card-marca').textContent = v.painelTitulo; $('card-cidade').textContent = troca(E.card.unidade, { cidade: u.cidade });
+    if ($('card-endereco').textContent !== u.endereco) {
+      $('card-endereco').replaceChildren(inteiro('span', '', u.endereco));
+      $('card-foto').replaceChildren(u.foto.arquivo
+        ? el('img', { src: u.foto.arquivo, width: 800, height: 800, alt: troca(T.fotoAlt, { cidade: u.cidade }), style: 'object-position:' + u.foto.posicao })
+        : el('strong', { texto: u.cidade.charAt(0), 'aria-hidden': 'true' }));
+    }
+    todos('.mini', function (b) { marcar(b, v.checkups.indexOf(b.dataset.id) !== -1); });
+    marcar(document.querySelector('#card-opcoes [data-acao=pedido]'), v.pedido);
+    marcar(document.querySelector('#card-opcoes [data-acao=coleta]'), v.coleta);
+    $('card-resumo').textContent = v.temPedido ? v.resumo : '';
+    $('card-zap').replaceChildren(icone('zap'), v.temPedido ? T.barraEnviar : E.card.vazio);
+  }
   function desenhar() {
     var v = A.derivar(estado), u = v.unidade, tem = !!u;
     titulo(v.direto, u); $('escolha-cidades').hidden = v.direto; $('direto').hidden = !v.direto;
-    if (tem) ordenarLojas(u.id);
+    if (tem) { ordenarLojas(u.id); desenharCard(v, u); }
     todos('.cidade', function (b) { marcar(b, tem && b.dataset.id === u.id); });
     todos('.loja', function (l) { l.classList.toggle('loja--sua', tem && l.dataset.loja === u.id); });
     $('vizinhas').value = v.vizinhaEscolhida;
@@ -243,22 +270,26 @@
     document.head.append(el('script', { type: 'application/ld+json', texto: JSON.stringify({ '@context': 'https://schema.org', '@graph': [org].concat(lugares) }) }));
   }
 
-  function irPara(id) { $(id).scrollIntoView({ behavior: calmo.matches ? 'auto' : 'smooth' }); }
-  // Depois da primeira escolha de cidade a página desce para os check-ups, a menos que a pessoa mexa antes.
-  var descida;
-  function descer(ms) { clearTimeout(descida); descida = setTimeout(function () { irPara('checkup'); }, ms); }
+  // A espera curta deixa ver a cidade ficando marcada antes de o card subir.
+  function abrirCard(ms) {
+    setTimeout(function () {
+      if (!estado.unidadeId || $('card').open) return;
+      $('card').showModal(); $('card').scrollTop = 0; $('card-cidade').focus({ preventScroll: true });
+    }, ms || 0);
+  }
   function trocarCidade() { mudar(acoes.trocarCidade(estado)); }
   function fecharMenu() { $('topo').classList.remove('topo--aberto'); $('menu-botao').setAttribute('aria-expanded', 'false'); }
 
   // ---------- Toques ----------
   var CLIQUES = {
-    cidade: function (b) { var primeira = !estado.unidadeId; mudar(acoes.selecionarUnidade(estado, b.dataset.id)); if (primeira) descer(450); },
-    trocar: function () { trocarCidade(); document.querySelector('.cidade[aria-pressed=true]').focus(); },
+    cidade: function (b) { mudar(acoes.selecionarUnidade(estado, b.dataset.id)); abrirCard(220); },
+    abrirCard: function () { abrirCard(); },
+    trocar: function () { $('card').close(); trocarCidade(); document.querySelector('.cidade[aria-pressed=true]').focus(); },
     localizar: function () {
       mudar(acoes.buscarLocalizacao(estado));
       navigator.geolocation.getCurrentPosition(function (p) {
         mudar(acoes.localizacaoObtida(estado, p.coords.latitude, p.coords.longitude));
-        if (!estado.origem.longe) descer(1600);
+        abrirCard();
       }, function () { mudar(acoes.localizacaoFalhou(estado)); }, { timeout: 10000, maximumAge: 600000 });
     },
     pedido: function () { mudar(acoes.alternarPedido(estado)); },
@@ -280,12 +311,11 @@
     ver: function (b) { b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); },
   };
   function ligar() {
-    ['pointerdown', 'wheel', 'keydown'].forEach(function (t) { addEventListener(t, function () { clearTimeout(descida); }, { passive: true, capture: true }); });
     document.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-acao]');
       if (b) CLIQUES[b.dataset.acao](b);
       var a = ev.target.closest('a[href^="#"]');
-      if (a) { fecharMenu(); if ($('conferir').open) $('conferir').close(); }
+      if (a) { fecharMenu(); $('conferir').close(); $('card').close(); }
       var zap = ev.target.closest('[data-zap], .loja__zap');
       if (zap && zap.getAttribute('href').charAt(0) !== '#') {
         var loja = zap.closest('[data-loja]');
@@ -298,9 +328,8 @@
     document.addEventListener('change', function (ev) {
       if (ev.target.dataset.exame) mudar(acoes.alternarExame(estado, ev.target.dataset.exame));
       if (ev.target.id === 'vizinhas') {
-        var primeira = !estado.unidadeId;
         mudar(acoes.escolherVizinha(estado, ev.target.value));
-        if (primeira && estado.unidadeId) descer(1600); // tempo de ler qual é a unidade mais perto
+        if (ev.target.value) abrirCard(); // o card diz qual é a unidade mais perto
       }
     });
     $('menu-botao').addEventListener('click', function () {
@@ -309,7 +338,8 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharMenu(); });
     $('conferir-abrir').addEventListener('click', function () { $('conferir').showModal(); });
     $('conferir-fechar').addEventListener('click', function () { $('conferir').close(); });
-    $('conferir').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
+    $('card-fechar').addEventListener('click', function () { $('card').close(); });
+    ['conferir', 'card'].forEach(function (id) { $(id).addEventListener('click', function (ev) { if (ev.target === this) this.close(); }); });
 
     $('lojas').addEventListener('scroll', contarLojas, { passive: true });
     contarLojas();
