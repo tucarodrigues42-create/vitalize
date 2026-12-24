@@ -236,7 +236,7 @@
         '@type': ['MedicalClinic', 'DiagnosticLab'], '@id': base + '#unidade-' + u.id, name: T.logoAlt + ' · ' + u.cidade,
         url: base + '?' + D.config.parametroUnidade + '=' + u.id, image: u.foto.arquivo ? base + u.foto.arquivo : undefined,
         address: { '@type': 'PostalAddress', streetAddress: partes[0], addressLocality: u.cidade, addressRegion: 'AL', postalCode: partes[1], addressCountry: 'BR' },
-        sameAs: [A.instagramUrl(u)], telephone: u.whatsapp.modo === 'numero' ? '+' + u.whatsapp.numero : undefined,
+        sameAs: [A.instagramUrl(u)], telephone: /^\d{13}$/.test(u.whatsapp.numero || '') ? '+' + u.whatsapp.numero : undefined,
         parentOrganization: { '@id': org['@id'] },
       };
     });

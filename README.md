@@ -18,8 +18,7 @@ Aprovada pelo dono ("publique esse"). Substitui o visual anterior; as seções m
 ### Pendências
 - Horários por unidade.
 - Confirmar se as 6 unidades fazem os 20 exames e quais exames entram nos check-ups homem, mulher, kids e idoso.
-- Testar, num celular dentro do Instagram, se a mensagem chega escrita nos 3 links curtos (Arapiraca, Junqueiro e Teotônio Vilela).
-- WhatsApp de Arapiraca: confirmar se o número central pode ser usado.
+- Testar, num celular dentro do Instagram, se a mensagem chega escrita nos 2 links curtos que restam (Junqueiro e Teotônio Vilela). Em Arapiraca não chegava (24/12/2026): passou a usar o número direto.
 - ID do GA4 (enquanto faltar, a medição e o aviso de cookies ficam desligados).
 - Fotos de Coité do Nóia e Teotônio Vilela; foto própria de Campo Alegre; fachada de Junqueiro.
 - Instruções de preparo e jejum por exame; resposta sobre pedido médico.

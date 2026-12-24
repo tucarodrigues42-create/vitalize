@@ -80,13 +80,9 @@ var VITALIZE = {
       endereco: 'Rua Nossa Senhora de Fátima, 360 · CEP 57300-340',
       instagram: 'vitalizearapiraca',
       coordenadas: { lat: -9.75487, lon: -36.6615 },
-      whatsapp: {
-        modo: 'link',
-        link: 'https://wa.me/message/77SLG6HENYHAH1',
-        numero: null,
-        // Central citado no dossiê como telefone de Arapiraca. NÃO confirmado como WhatsApp: só ativar com aprovação do dono.
-        alternativo: { numero: '5582999265275', ativo: false },
-      },
+      // O link curto (https://wa.me/message/77SLG6HENYHAH1) abria a conversa sem a mensagem escrita (teste do dono, 24/12/2026).
+      // Número que esse mesmo link abre no WhatsApp, do jeito que o WhatsApp o mostra (sem o nono dígito).
+      whatsapp: { modo: 'numero', link: null, numero: '558299265275', alternativo: null },
       foto: { arquivo: 'img/unidades/arapiraca.webp', posicao: '50% 50%' },
     },
     {
