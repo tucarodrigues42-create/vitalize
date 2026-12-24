@@ -140,19 +140,16 @@
     </div>
   </div>
 
-  <!-- Sobe quando a pessoa escolhe a cidade: confirma a unidade e já deixa marcar e enviar daqui. -->
+  <!-- Sobe quando a pessoa escolhe a cidade. Uma pergunta só, de propósito: o resto fica na página. -->
   <dialog class="conferir subir" id="card" aria-labelledby="card-cidade">
-    <div class="subir__unidade">
-      <div class="subir__foto" id="card-foto"></div>
-      <div><p class="subir__marca" id="card-marca"></p><h2 class="medio" id="card-cidade" tabindex="-1"></h2><p class="suave" id="card-endereco"></p>
-        <button type="button" class="risco" data-acao="trocar" data-e="trocarCidade"></button></div>
+    <div class="subir__topo">
+      <div><p class="subir__marca" id="card-marca"></p><h2 class="medio" id="card-cidade" tabindex="-1"></h2><button type="button" class="risco" data-acao="trocar" data-e="trocarCidade"></button></div>
       <button type="button" class="subir__fechar" id="card-fechar"></button>
     </div>
     <h3 class="subir__pergunta" id="card-pergunta"></h3>
-    <p class="subir__rotulo" id="card-checkup"></p>
-    <div class="subir__pessoas" id="card-pessoas" role="group" aria-labelledby="card-checkup"></div>
-    <div class="subir__opcoes" id="card-opcoes"></div>
-    <div class="subir__pe"><p id="card-resumo" role="status"></p><a class="botao botao--ouro" id="card-zap" data-zap="barra" href="#unidade"></a></div>
+    <div class="subir__pessoas" id="card-pessoas" role="group" aria-labelledby="card-pergunta"></div>
+    <button type="button" class="caminho subir__pedido" id="card-pedido" data-acao="pedido"><strong></strong><i class="caixa"></i></button>
+    <div class="subir__pe"><a class="botao botao--ouro" id="card-zap" data-zap="barra" href="#unidade"></a><a class="risco" id="card-mais" href="#precisa"></a><p class="so-leitor" id="card-resumo" role="status"></p></div>
   </dialog>
 
   <dialog class="conferir" id="conferir" aria-labelledby="t-conferir">

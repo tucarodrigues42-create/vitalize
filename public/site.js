@@ -39,6 +39,11 @@
     return el('a', Object.assign({ class: classe, href: href, target: '_blank', rel: 'noopener' }, extra || {}), [texto, icone('seta')]);
   }
 
+  // Personagem de um check-up: imagem parada que animarPersonagens() troca pelos quadros (na página e no card da cidade).
+  function palco(c) {
+    return el('span', { class: 'pessoa__palco', 'data-quadros': c.quadros, 'data-folha': c.folha || '' }, [el('img', { class: 'pessoa__parado', src: c.imagem, width: 480, height: 565, alt: '' })]);
+  }
+
   // ---------- Montagem (uma vez) ----------
   function montar() {
     todos('[data-t]', function (n) { n.textContent = A.semPendencia(T[n.dataset.t], (T.semPendencia || {})[n.dataset.t]); });
@@ -64,21 +69,15 @@
     E.completoPontos.forEach(function (p) { $('pontos').append(el('li', {}, [icone('certo'), p])); });
     D.checkups.forEach(function (c) {
       $('pessoas').append(el('button', { type: 'button', class: 'pessoa', 'data-acao': 'pessoa', 'data-id': c.id }, [
-        el('span', { class: 'pessoa__palco', 'data-quadros': c.quadros, 'data-folha': c.folha || '' }, [el('img', { class: 'pessoa__parado', src: c.imagem, width: 480, height: 565, alt: '' })]),
+        palco(c),
         el('strong', { texto: c.nome }), el('span', { class: 'pessoa__apoio', texto: c.apoio }), el('span', { class: 'pessoa__acao' }),
       ]));
     });
-    $('card-pergunta').textContent = E.card.pergunta; $('card-checkup').textContent = E.card.checkup;
+    $('card-pergunta').textContent = E.card.pergunta; $('card-pedido').firstChild.textContent = E.card.pedido; $('card-mais').textContent = E.card.mais;
     $('card-fechar').append(icone('fecha')); $('card-fechar').setAttribute('aria-label', E.card.fechar);
     D.checkups.forEach(function (c) {
       $('card-pessoas').append(el('button', { type: 'button', class: 'mini', 'data-acao': 'pessoa', 'data-id': c.id }, [
-        el('img', { src: c.imagem, width: 480, height: 565, alt: '', loading: 'lazy' }), el('strong', { texto: c.nome })]));
-    });
-    E.card.opcoes.forEach(function (o) {
-      var dentro = [el('span', {}, [el('strong', { texto: o.nome }), el('span', { texto: o.apoio })])];
-      $('card-opcoes').append(o.para
-        ? el('a', { class: 'caminho', href: '#' + o.para }, dentro.concat(icone('depois')))
-        : el('button', { type: 'button', class: 'caminho', 'data-acao': o.marca }, dentro.concat(el('i', { class: 'caixa' }))));
+        palco(c), el('strong', { texto: c.nome })]));
     });
     // Na tela, os dois grupos maiores vêm primeiro: enchem a coluna da esquerda no computador.
     D.grupos.slice().sort(function (a, b) { return (b.exames.length > 3) - (a.exames.length > 3); }).forEach(function (g) {
@@ -161,18 +160,11 @@
     $('lojas-conta').textContent = troca(E.posicao, { n: i + 1, m: total });
     $('lojas-antes').disabled = i === 0; $('lojas-depois').disabled = i === total - 1;
   }
-  // Card da cidade: a foto só é trocada quando a unidade muda.
+  // Card da cidade. A linha de cima só aparece quando a unidade foi sugerida (cidade vizinha ou localização).
   function desenharCard(v, u) {
-    $('card-marca').textContent = v.painelTitulo; $('card-cidade').textContent = troca(E.card.unidade, { cidade: u.cidade });
-    if ($('card-endereco').textContent !== u.endereco) {
-      $('card-endereco').replaceChildren(inteiro('span', '', u.endereco));
-      $('card-foto').replaceChildren(u.foto.arquivo
-        ? el('img', { src: u.foto.arquivo, width: 800, height: 800, alt: troca(T.fotoAlt, { cidade: u.cidade }), style: 'object-position:' + u.foto.posicao })
-        : el('strong', { texto: u.cidade.charAt(0), 'aria-hidden': 'true' }));
-    }
+    $('card-marca').textContent = estado.origem && estado.origem.tipo !== 'cidade' ? v.painelTitulo : ''; $('card-cidade').textContent = troca(E.card.unidade, { cidade: u.cidade });
     todos('.mini', function (b) { marcar(b, v.checkups.indexOf(b.dataset.id) !== -1); });
-    marcar(document.querySelector('#card-opcoes [data-acao=pedido]'), v.pedido);
-    marcar(document.querySelector('#card-opcoes [data-acao=coleta]'), v.coleta);
+    marcar($('card-pedido'), v.pedido);
     $('card-resumo').textContent = v.temPedido ? v.resumo : '';
     $('card-zap').replaceChildren(icone('zap'), v.temPedido ? T.barraEnviar : E.card.vazio);
   }
@@ -428,7 +420,7 @@
       ligarRelogio();
     }, { rootMargin: '120px 0px' });
     todos('.pessoa__palco', function (p) {
-      atores.push({ palco: p, folha: null, pronto: false, visivel: false, inicio: null, atraso: atores.length * 420, quadro: -1 });
+      atores.push({ palco: p, folha: null, pronto: false, visivel: false, inicio: null, atraso: atores.length % D.checkups.length * 420, quadro: -1 });
       olho.observe(p);
     });
   }

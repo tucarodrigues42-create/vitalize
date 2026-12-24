@@ -398,17 +398,12 @@ var VITALIZE = {
     completoPontos: ['Hemograma, rins, fígado e tireoide', 'Hormônios, glicose e vitaminas', 'Dá para tirar o que você não quiser'],
     completoMarcar: 'Marcar os 20 exames',
     completoMarcado: 'Os 20 estão marcados',
-    // Card que sobe quando a pessoa escolhe a cidade. marca = liga e desliga ali mesmo; para = leva à parte da página.
+    // Card que sobe quando a pessoa escolhe a cidade. Curto de propósito: uma pergunta, o pedido médico e um atalho para o resto.
     card: {
       unidade: 'Vitalize de {cidade}',
-      pergunta: 'O que você precisa?',
-      checkup: 'Check-up para quem?',
-      opcoes: [
-        { marca: 'pedido', nome: 'Já tenho pedido médico', apoio: 'Mande só a foto' },
-        { marca: 'coleta', nome: 'Coleta em casa', apoio: 'A gente vai até você' },
-        { para: 'clinica', nome: 'Consulta ou exame na clínica', apoio: 'Pediatria, ultrassom, ECG' },
-        { para: 'precisa', nome: 'Escolher exame por exame', apoio: 'Ou marcar os 20 de uma vez' },
-      ],
+      pergunta: 'Check-up para quem?',
+      pedido: 'Já tenho pedido médico',
+      mais: 'Ver exames, consultas e coleta',
       vazio: 'Falar no WhatsApp',
       fechar: 'Fechar',
     },
