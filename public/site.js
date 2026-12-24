@@ -44,7 +44,7 @@
     todos('[data-t]', function (n) { n.textContent = A.semPendencia(T[n.dataset.t], (T.semPendencia || {})[n.dataset.t]); });
     todos('[data-e]', function (n) { linhas(n, E[n.dataset.e]); });
     T.menu.forEach(function (m) { $('menu').append(el('a', { href: '#' + m.id, texto: m.nome })); });
-    $('menu').append(el('a', { class: 'botao botao--branco', href: '#unidade', 'data-zap': 'barra', texto: E.agendar }));
+    $('menu').append(el('a', { class: 'botao botao--ouro', href: '#unidade', 'data-zap': 'barra', texto: E.agendar }));
 
     D.unidades.forEach(function (u) {
       $('cidades').append(el('button', { type: 'button', class: 'cidade', 'data-acao': 'cidade', 'data-id': u.id, texto: u.cidade }));
