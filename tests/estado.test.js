@@ -1,7 +1,7 @@
 // Coerência do estado: grupos, exames e "Check-up completo". Rodar: node tests/estado.test.js
 'use strict';
 const assert = require('assert');
-const { DATA, createState, acoes, derivar, unidadeMaisPerto, buildMapsUrl, gaConfigurado, paramsWhatsApp } = require('../public/app.js');
+const { DATA, createState, acoes, derivar, unidadeMaisPerto, buildMapsUrl, gaConfigurado, paramsWhatsApp, servicos, buildMensagem, buildCardMessage, buildWhatsAppUrl } = require('../public/app.js');
 
 let falhas = 0;
 function teste(nome, fn) {
@@ -83,7 +83,7 @@ teste('1000 ações aleatórias mantêm tudo coerente', () => {
     else if (r === 1) s = acoes.alternarGrupo(s, DATA.grupos[rnd(6)].id);
     else if (r === 2) s = acoes.alternarCheckup(s);
     else if (r === 3) s = acoes.selecionarUnidade(s, DATA.unidades[rnd(6)].id);
-    else if (r === 4) s = acoes.alternarLista(s);
+    else if (r === 4) s = acoes.escolherServico(s, servicos()[rnd(10)].chave);
     else if (r === 5) s = acoes.escolherVizinha(s, DATA.cidadesVizinhas[rnd(DATA.cidadesVizinhas.length)].nome);
     else if (r === 6) s = acoes.localizacaoObtida(s, -9.4 - rnd(100) / 100, -36 - rnd(100) / 100);
     else s = acoes.buscarLocalizacao(s);
@@ -165,15 +165,11 @@ teste('com o ID placeholder o GA não é considerado configurado (nenhum script 
 
 teste('whatsapp_click leva só unidade, quantidade e origem, nunca nomes de exames', () => {
   const s = acoes.alternarCheckup(acoes.selecionarUnidade(createState(), 'igaci'));
-  const p = paramsWhatsApp(s, 'barra');
-  assert.deepStrictEqual(Object.keys(p).sort(), ['exam_count', 'motivo', 'origem', 'unit_id']);
-  assert.deepStrictEqual(p, { unit_id: 'igaci', exam_count: 20, origem: 'barra', motivo: 'exames' });
-  // Consulta: só o motivo vai ao GA, nunca a especialidade.
-  const pc = paramsWhatsApp(acoes.escolherServico(s, 'esp:Psicologia'), 'barra');
-  assert.ok(!JSON.stringify(pc).includes('Psicologia') && pc.motivo === 'consulta' && pc.exam_count === 0);
+  const p = paramsWhatsApp('igaci', acoes.escolherServico(s, 'esp:Psicologia'), 'barra');
+  assert.deepStrictEqual(p, { unit_id: 'igaci', exam_count: 20, origem: 'barra' });
+  assert.deepStrictEqual(paramsWhatsApp('coite', s, 'card'), { unit_id: 'coite', exam_count: 20, origem: 'card' });
   const texto = JSON.stringify(p);
   for (const e of DATA.exames) assert.ok(!texto.includes(e.nome) && !texto.includes(e.id), e.id);
-  assert.strictEqual(paramsWhatsApp(s, 'card').exam_count, 0, 'card manda mensagem genérica');
 });
 
 // ---------- Ajuda antes do contato ----------
@@ -189,7 +185,6 @@ teste('"Não sabe qual exame?": mensagem com a cidade, link da unidade e sem uni
   const href = app.derivar(s).hrefDuvida;
   assert.ok(href.startsWith('https://api.whatsapp.com/send?phone=5582988057620&text='), href);
   assert.ok(decodeURIComponent(href.split('text=')[1]).includes('Coité do Nóia'));
-  assert.deepStrictEqual(paramsWhatsApp(acoes.alternarCheckup(s), 'duvida'), { unit_id: 'coite', exam_count: 0, origem: 'duvida', motivo: 'duvida' });
 });
 
 teste('preparo: aparece só com exames marcados e, sem instrução no data.js, mostra a pendência uma vez', () => {
@@ -205,10 +200,30 @@ teste('preparo: aparece só com exames marcados e, sem instrução no data.js, m
   DATA.config.mostrarPendencias = false;
 });
 
-teste('bento: tamanho dos grupos vem da quantidade de exames', () => {
-  const { tamanhoGrupo } = require('../public/app.js');
-  const t = Object.fromEntries(DATA.grupos.map(g => [g.id, tamanhoGrupo(g)]));
-  assert.deepStrictEqual(t, { geral: 'medio', tireoide: 'pequeno', hormonios: 'grande', glicose: 'medio', vitaminas: 'pequeno', inflamacao: 'pequeno' });
+teste('o pedido soma tudo: exames, check-up, consulta, coleta e pedido médico vão na mesma mensagem', () => {
+  let s = acoes.alternarCheckup(acoes.alternarCheckupDe(acoes.selecionarUnidade(createState(), 'igaci'), 'kids'));
+  s = acoes.alternarPedido(acoes.alternarColeta(acoes.escolherServico(s, 'esp:Pediatria')));
+  const v = confere(s);
+  const m = decodeURIComponent(v.hrefBarra.split('text=')[1]);
+  for (const t of ['check-up kids', 'os 20 exames', 'consulta de pediatria', 'coleta em casa', 'pedido médico']) assert.ok(m.includes(t), t);
+  assert.strictEqual(v.itens.length, 5);
+  for (const i of v.itens) s = acoes.tirarItem(s, i.tipo, i.id);
+  assert.strictEqual(confere(s).temPedido, false);
+});
+
+teste('card da unidade leva o que está marcado, com a cidade do card; sem nada marcado, mensagem genérica', () => {
+  let s = acoes.selecionarUnidade(createState(), 'igaci');
+  DATA.unidades.forEach((u, i) => assert.strictEqual(derivar(s).hrefCards[i], buildWhatsAppUrl(u, buildCardMessage(u))));
+  s = acoes.alternarExame(s, 'ferritina');
+  DATA.unidades.forEach((u, i) => assert.strictEqual(derivar(s).hrefCards[i], buildWhatsAppUrl(u, buildMensagem(u, s))));
+});
+
+teste('quem chega com a unidade vê o topo direto; trocar cidade volta à lista sem perder a unidade', () => {
+  const s = acoes.unidadeInicial(createState(), 'coite');
+  assert.strictEqual(derivar(s).direto, true);
+  const t = acoes.trocarCidade(s);
+  assert.strictEqual(derivar(t).direto, false);
+  assert.strictEqual(t.unidadeId, 'coite');
 });
 
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes de estado passaram.');

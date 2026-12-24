@@ -83,16 +83,15 @@ teste('alternativo ativo troca o link curto pelo número (sem mexer em outro lug
   assert.strictEqual(url.searchParams.get('phone'), '5582982327118');
 });
 
-// Mensagens por motivo (passo 2): cidade certa, sem preço, linha de origem no fim, URL decodifica igual.
+// Mensagens quando a pessoa marca uma coisa só: cidade certa, sem preço, linha de origem no fim, URL decodifica igual.
 const motivosLinhas = [];
 for (const u of DATA.unidades) {
   const base = acoes.unidadeInicial(createState(), u.id);
   const casos = [
-    ['pedido', acoes.escolherMotivo(base, 'pedido'), 'pedido médico'],
-    ['consulta', acoes.escolherMotivo(base, 'consulta'), 'uma consulta'],
+    ['pedido', acoes.alternarPedido(base), 'pedido médico'],
     ['consulta+pediatria', acoes.escolherServico(base, 'esp:Pediatria'), 'uma consulta de pediatria'],
     ['consulta+ECG', acoes.escolherServico(base, 'exame:Eletrocardiograma'), 'agendar Eletrocardiograma'],
-    ['coleta', acoes.escolherMotivo(base, 'coleta'), 'coleta em casa'],
+    ['coleta', acoes.alternarColeta(base), 'coleta em casa'],
   ];
   for (const [rotulo, s, trecho] of casos) {
     teste(`${u.id} motivo ${rotulo}`, () => {
@@ -118,7 +117,7 @@ teste('motivo exames continua igual à mensagem de exames', () => {
 teste('serviços = especialidades + exames da clínica', () => {
   assert.strictEqual(servicos().length, DATA.textos.especialidades.length + DATA.textos.examesClinica.length);
 });
-teste('30 mensagens por motivo', () => assert.strictEqual(motivosLinhas.length, 30));
+teste('24 mensagens de uma coisa só', () => assert.strictEqual(motivosLinhas.length, 24));
 
 teste('são 18 URLs', () => assert.strictEqual(linhas.length, 18));
 

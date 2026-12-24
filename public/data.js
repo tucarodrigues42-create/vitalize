@@ -39,6 +39,20 @@ var VITALIZE = {
     { id: 'pcr-us', nome: 'Proteína C reativa ultra-sensível' },
   ],
 
+  /*
+   * Check-ups em destaque (pedido do dono, 23/12/2026). A pessoa pode marcar mais de um (ex.: mulher e kids).
+   * QUAIS EXAMES ENTRAM EM CADA UM: [A CONFIRMAR COM A CLÍNICA]. Por isso o site não lista exames aqui
+   * e a mensagem pergunta à unidade o que entra.
+   * quadros: folha do movimento. folha 'curta' = 4 x 3, só a ida do gesto (a volta repete os quadros ao contrário); sem ela, 6 x 3 completa.
+   * naMensagem: como o check-up é escrito no WhatsApp.
+   */
+  checkups: [
+    { id: 'homem', nome: 'Homem', apoio: 'Check-up do homem adulto', naMensagem: 'o check-up de homem adulto', imagem: 'img/checkup-homem.webp', quadros: 'img/checkup-homem-quadros.webp', folha: 'curta' },
+    { id: 'mulher', nome: 'Mulher', apoio: 'Check-up da mulher adulta', naMensagem: 'o check-up de mulher adulta', imagem: 'img/checkup-mulher.webp', quadros: 'img/checkup-mulher-quadros.webp', folha: 'curta' },
+    { id: 'kids', nome: 'Kids', apoio: 'Check-up da criança', naMensagem: 'o check-up kids (criança)', imagem: 'img/checkup-kids.webp', quadros: 'img/checkup-kids-quadros.webp' },
+    { id: 'idoso', nome: 'Idoso', apoio: 'Check-up da pessoa idosa', naMensagem: 'o check-up de idoso', imagem: 'img/checkup-idoso.webp', quadros: 'img/checkup-idoso-quadros.webp', folha: 'curta' },
+  ],
+
   // Cada exame pertence a exatamente um grupo.
   grupos: [
     { id: 'geral', nome: 'Check-up geral', exames: ['hemograma', 'potassio-ureia-creatinina', 'acido-urico', 'tgo-tgp-ggt'] },
@@ -55,7 +69,7 @@ var VITALIZE = {
    *   modo: 'link'   -> https://wa.me/message/<codigo>?text=...  (pré-preenchimento NÃO confirmado)
    *   alternativo: número reserva. Só é usado se ativo: true (e então vale no lugar do modo).
    * coordenadas: centro da cidade (IBGE), usado só para achar a unidade mais perto. Não é o endereço exato.
-   * foto.arquivo: caminho do WebP 1:1 (800x800) ou null para o fallback amarelo com logo.
+   * foto.arquivo: caminho do WebP 1:1 (800x800) ou null para o fallback com o logo.
    * foto.posicao: object-position da foto no card (ajuste fino do enquadramento).
    */
   unidades: [
@@ -177,26 +191,34 @@ var VITALIZE = {
     abertura: 'Olá! Quero agendar na Vitalize de {cidade}.',
     tituloExames: 'Exames:',
     checkupCompleto: 'Quero o check-up completo (os 20 exames).',
+    checkupCompletoExtra: 'Também quero o check-up completo (os 20 exames).', // junto com homem, mulher, kids ou idoso
+    // {lista}: check-ups marcados (homem, mulher, kids, idoso).
+    checkups: 'Quero {lista}.',
+    tituloExamesExtras: 'Também quero estes exames:',
+    fechamentoCheckups: 'Quais exames entram e quais são os valores e horários?',
     fechamento: 'Pode me passar valores e horários disponíveis?',
     card: 'Olá! Quero atendimento na Vitalize de {cidade}.',
     // Botão "Não sabe qual exame?": abre o WhatsApp da unidade com esta pergunta.
     duvida: 'Olá! Quero agendar na Vitalize de {cidade}, mas não sei quais exames fazer. Pode me ajudar?',
-    // Um modelo por motivo (passo 2).
+    // Um modelo para cada caminho, quando a pessoa marca uma coisa só.
     pedido: 'Olá! Tenho um pedido médico e quero fazer os exames na Vitalize de {cidade}.\n\nPosso mandar a foto do pedido por aqui?',
     consulta: 'Olá! Quero agendar {servico} na Vitalize de {cidade}.\n\nQuais dias e horários vocês têm?',
-    consultaSemServico: 'Olá! Quero agendar uma consulta na Vitalize de {cidade}.\n\nQuais especialidades e horários vocês têm?',
     consultaEspecialidade: 'uma consulta de {nome}', // {nome} = especialidade escolhida
     consultaExame: '{nome}',                          // {nome} = exame da clínica escolhido
     coleta: 'Olá! Quero fazer coleta em casa pela Vitalize de {cidade}.\n\nComo funciona e quais horários vocês têm?',
+    // Quando a pessoa marca mais de uma coisa, estas linhas entram depois dos exames.
+    somaServico: 'Quero agendar {servico}.',
+    somaServicoExtra: 'Também quero agendar {servico}.',
+    somaColeta: 'Prefiro a coleta em casa.',
+    somaPedido: 'Tenho um pedido médico. Posso mandar a foto por aqui?',
     pergunta: 'Olá! Tenho uma dúvida para a Vitalize de {cidade}: {pergunta}',
   },
 
-  // Passo 2: o motivo do contato. "exames" vem marcado (quem quer exames não ganha toque a mais).
-  motivos: [
-    { id: 'exames', nome: 'Exames de sangue', apoio: 'Check-up ou exames avulsos' },
-    { id: 'pedido', nome: 'Tenho pedido médico', apoio: 'Mande a foto do pedido' },
-    { id: 'consulta', nome: 'Consulta ou exame na clínica', apoio: 'Especialistas, ultrassom, ECG' },
-    { id: 'coleta', nome: 'Coleta em casa', apoio: 'A gente vai até você' },
+  // Caminhos para quem não quer montar lista de exames. "pedido" marca aqui mesmo; os outros levam à parte da Clínica.
+  caminhos: [
+    { id: 'pedido', nome: 'Tenho pedido médico', apoio: 'Mande só a foto' },
+    { id: 'consulta', nome: 'Consulta ou exame na clínica', apoio: 'Pediatria, ultrassom, ECG', para: 'clinica' },
+    { id: 'coleta', nome: 'Coleta em casa', apoio: 'A gente vai até você', para: 'coleta' },
   ],
 
   // Preparo que aparece quando a pessoa marca exames.
@@ -216,13 +238,27 @@ var VITALIZE = {
 
   // Todos os textos da página, para o cliente revisar num lugar só.
   textos: {
-    titulo: 'Escolha sua cidade e fale com a Vitalize no WhatsApp',
-    unidadeApoio: 'De onde você é? Toque na sua cidade.',
+    // Menu do topo. id = parte da página.
+    menuBotao: 'Menu',
+    menuRotulo: 'Partes da página',
+    menu: [
+      { id: 'unidades', nome: 'Unidades' },
+      { id: 'checkup', nome: 'Exames' },
+      { id: 'clinica', nome: 'Clínica' },
+      { id: 'duvidas', nome: 'Dúvidas' },
+    ],
+    pularParaCidades: 'Ir direto para as cidades',
+
+    titulo: 'Qual é a sua cidade?',
+    // Quem chega com a unidade já escolhida (link da bio ou última visita) vê estes no lugar da pergunta.
+    tituloDireto: 'Fale com a Vitalize de {cidade}',
+    heroApoioDireto: 'Não é a sua cidade? Toque em outra.',
+    atalhoPasso2: 'Marcar exames ou consulta',
     outraCidade: 'Sou de outra cidade',
     outraCidadeOpcao: 'Escolha sua cidade',
     usarLocalizacao: 'Usar minha localização',
     localizacaoBuscando: 'Procurando a unidade mais perto…',
-    localizacaoErro: 'Não deu para usar sua localização. Escolha sua cidade acima.',
+    localizacaoErro: 'Não deu para usar sua localização. Escolha uma cidade da lista.',
     localizacaoLonge: 'Você parece estar longe das nossas unidades. Mostramos a mais perto.',
     localizacaoAviso: 'Sua localização fica só no seu celular. Nada é enviado.',
     maisPertoDe: 'Unidade mais perto de {origem}',
@@ -230,29 +266,28 @@ var VITALIZE = {
     suaUnidade: 'Sua unidade',
     comoChegar: 'Como chegar',
     precisaTitulo: 'O que você precisa?',
-    precisaApoio: 'Toque no que quer fazer. A gente confirma tudo pelo WhatsApp.',
-    checkupBotao: 'Check-up completo',
-    checkupApoio: 'Os 20 exames de sangue do ano',
+    precisaApoio: 'Marque o que precisa e escolha a cidade.',
+    precisaApoioComUnidade: 'Marque o que precisa e toque em Enviar.',
+    checkupsTitulo: 'Check-up para quem?',
+    checkupsApoio: 'Pode marcar mais de um. A equipe confirma os exames no WhatsApp.',
+    listaTitulo: 'Ou monte sua lista',
+    checkupBotao: 'Todos os 20 exames',
+    checkupApoio: 'O check-up completo do ano',
     grupoContagem: '{n} de {m} marcados',
-    verDetalhes: 'Ver e ajustar exame por exame',
-    ocultarDetalhes: 'Fechar lista de exames',
-    barraSemUnidade: 'Escolha sua unidade',
+    barraSemUnidade: 'Escolha sua cidade',
     barraEnviar: 'Enviar no WhatsApp',
-    barraNenhumExame: 'Nenhum exame marcado',
+    barraNenhumExame: 'Nada marcado',
+    umExame: '1 exame',
+    variosExames: '{n} exames',
     barraUmExame: '1 exame marcado',
+    barraCheckup: 'Check-up {nome}',
+    barraVariosCheckups: '{n} check-ups',
+    barraMaisExames: '{checkup} + {n}',
     barraVariosExames: '{n} exames marcados',
-    barraSemUnidadeApoio: 'Sem unidade',
-    barraPara: 'Para: {cidade}',
+    barraSemUnidadeApoio: 'Falta a cidade',
     unidadesTitulo: 'Nossas unidades',
     cardWhatsApp: 'Chamar no WhatsApp',
-    cardSelecionada: 'Sua unidade',
-    cardInstagram: 'Ver no Instagram',
     instagramCurto: 'Instagram',
-    unidadesApoio: 'Veja o endereço e como chegar. Toque em "Escolher esta unidade" e a mensagem vai para ela.',
-    contadorCards: '{n} de {m}',
-    unidadeAnterior: 'Unidade anterior',
-    proximaUnidade: 'Próxima unidade',
-    fotoEmBreve: 'Foto da fachada em breve',
     fotoAlt: 'Fachada da Vitalize em {cidade}',
     logoAlt: 'Vitalize Clínica e Laboratório',
     clinicaTitulo: 'Clínica com profissionais',
@@ -263,61 +298,63 @@ var VITALIZE = {
     examesClinicaTitulo: 'Exames na clínica',
     examesClinica: ['Eletrocardiograma', 'Holter e MAPA 24h', 'Espirometria', 'Ultrassonografias', 'Citologia'],
     coletaTitulo: 'Coleta em casa',
-    coletaDomiciliar: 'Também fazemos coleta em casa. Chame no WhatsApp para combinar.',
+    coletaCartao: 'A equipe vai até você. O dia e o horário a gente combina pelo WhatsApp.',
     cookiesTitulo: 'Cookies:',
-    cookiesTexto: 'usamos o Google Analytics para saber como o site é usado. Os exames que você marca nunca são enviados.',
+    cookiesTexto: 'medem o uso do site, sem enviar seus exames.',
     cookiesAceitar: 'Aceitar',
     cookiesRecusar: 'Recusar',
     cookiesPreferencias: 'Preferências de cookies',
     rodape: 'Atendimento de segunda a sábado · [HORÁRIOS POR UNIDADE — A CONFIRMAR]',
-    instagramRodape: 'Instagram das unidades',
 
-    // Faixa curta no topo (substitui a seção "Por que a Vitalize"). Só fatos confirmados.
-    faixa: ['{n} unidades no Agreste', 'Exames e consultas', 'Coleta em casa'],
-
-    // Passo 2 por motivo
-    motivoTitulo: 'Qual o motivo do contato?',
-    pedidoTitulo: 'Mande a foto do pedido no WhatsApp',
-    pedidoTexto: 'Não precisa digitar o nome dos exames. A gente confere o pedido e passa valores e horários.',
-    pedidoPassos: ['Toque em "Enviar no WhatsApp" aqui embaixo.', 'A conversa abre com a mensagem pronta.', 'Mande a foto do pedido na conversa.'],
-    consultaTitulo: 'O que você quer agendar?',
-    consultaApoio: 'Toque em uma opção. Se não souber, pode enviar assim mesmo.',
-    coletaTitulo: 'Coleta em casa',
-    coletaTexto: 'A gente combina o dia e o horário pelo WhatsApp. É só enviar a mensagem.',
+    // Resumo na barra
     barraPedido: 'Pedido médico',
-    barraConsulta: 'Consulta',
-    barraConsultaCom: '{servico}',
     barraColeta: 'Coleta em casa',
-    proximoPasso: 'Agora, o que você precisa?',
 
-    // Estrutura "cartão de agendamento no topo" (dez/2026)
-    heroApoio: 'Laboratório e clínica em {n} cidades do Agreste. Escolha a sua, diga o que precisa e receba valores e horários no WhatsApp.',
-    como: ['Escolha sua cidade', 'Diga o que precisa', 'Receba valores e horários no WhatsApp'],
-    agendaTitulo: 'Agende pelo WhatsApp',
-    agendaApoio: 'A mensagem chega pronta. Você só envia.',
-    agendaExamesLink: 'Escolher exame por exame',
-    agendaConsultaLink: 'Ver especialidades e exames da clínica',
-    agendaSemUnidade: 'Escolha sua cidade para enviar',
-    examesSobre: 'Exames de sangue',
-    examesTitulo: 'Monte sua lista de exames',
-    examesApoio: 'Toque num grupo para marcar todos de uma vez, ou abra a lista e escolha um por um.',
-    clinicaSobre: 'Clínica',
-    outrosTitulo: 'Outros jeitos de ser atendido',
-    querPedido: 'Quero mandar meu pedido',
+    heroApoio: 'Exames e consultas em {n} cidades do Agreste. Toque na sua.',
+    examesApoio: 'Deslize os cards e marque só o que precisa.',
     querColeta: 'Quero coleta em casa',
-    querConsulta: 'Quero uma consulta',
-    naoAchouCidade: 'Não achou sua cidade?',
+    escolherUnidade: 'Escolher esta unidade',
+    unidadeEscolhida: 'Unidade escolhida',
+    videoPausar: 'Pausar o vídeo',
+    personagensPausar: 'Parar os personagens',
+    personagensTocar: 'Mexer os personagens',
+    videoTocar: 'Tocar o vídeo',
+    tuboConta: '{n} de {m}',
+
+    // Janela "Confira seu pedido" (abre pelo texto da barra; não é passo obrigatório)
+    conferirTitulo: 'Confira seu pedido',
+    conferirAbrir: 'Conferir o pedido',
+    conferirUnidade: 'Unidade',
+    conferirItens: 'O que você quer',
+    conferirSemUnidade: 'Falta escolher a cidade',
+    conferirEscolher: 'Escolher',
+    conferirTrocar: 'Trocar',
+    conferirVazio: 'Você ainda não marcou nada. Pode enviar assim mesmo e perguntar na conversa.',
+    conferirTirar: 'Tirar',
+    conferirMudar: 'Mudar',
+    conferirTirado: '{nome} saiu do pedido.',
+    conferirFechar: 'Fechar',
+    conferirContinuar: 'Continuar marcando',
+    conferirPedidoApoio: 'Mande a foto na conversa',
+    conferirConsultaApoio: 'Nenhuma opção escolhida',
+    conferirEspApoio: 'Consulta',
+    conferirExameApoio: 'Exame na clínica',
+
+    // Rodapé
+    rodapeUnidades: 'Nossas {n} unidades',
+
+    // Cards que deslizam
+    trilhoAnterior: 'Ver o anterior',
+    trilhoProximo: 'Ver o próximo',
+    trilhoPosicao: '{n} de {m}',
+
+    naoAchouCidade: 'Outra cidade',
     privacidadeLink: 'Política de privacidade',
     cookiesSaibaMais: 'Saiba mais',
 
-    // Cards das unidades
-    cardEscolher: 'Escolher esta unidade',
-    cardEscolhida: 'Unidade escolhida',
-
     // FAQ
-    faqApoio: 'Não achou sua resposta? Pergunte no WhatsApp.',
     faqPerguntar: 'Perguntar no WhatsApp',
-    faqSemUnidade: 'Escolha sua unidade para perguntar',
+    faqSemUnidade: 'Escolha sua cidade para perguntar',
 
     // Versões mostradas quando config.mostrarPendencias = false (nenhum colchete na tela).
     semPendencia: {
@@ -326,18 +363,12 @@ var VITALIZE = {
       preparo: 'O preparo (como o jejum) muda de exame para exame. A gente confirma tudo pelo WhatsApp antes de você ir.',
     },
 
-    // Barrinha de progresso no topo (decorativa; a barra de baixo já diz o estado).
-    progresso: ['Unidade', 'Exames', 'WhatsApp'],
-
     // "Não sabe qual exame?"
     duvidaTitulo: 'Não sabe qual exame?',
     duvidaTexto: 'Pergunte no WhatsApp',
-    duvidaSemUnidade: 'Escolha sua unidade primeiro',
 
     // Preparo dos exames marcados
     preparoTitulo: 'Preparo dos exames marcados',
-    preparoApoio: 'Na dúvida, pergunte no WhatsApp antes de ir.',
-
 
     // Perguntas frequentes. Respostas entre colchetes precisam ser confirmadas com o cliente.
     faqTitulo: 'Dúvidas comuns',
@@ -349,6 +380,56 @@ var VITALIZE = {
       { pergunta: 'Preciso de pedido médico?', resposta: '[PEDIDO MÉDICO — A CONFIRMAR COM O CLIENTE]', semPendencia: 'Pergunte no WhatsApp: a gente explica para o seu caso. Se já tem pedido, mande a foto.' },
       { pergunta: 'Vocês fazem coleta em casa?', resposta: 'Sim. Chame no WhatsApp para combinar.' },
     ],
+  },
+  // Textos das partes da página. *texto* = trecho em itálico fino.
+  estudio: {
+    regiao: 'Agreste de Alagoas',
+    titulo: ['Exames', '*na sua cidade,*', 'pelo WhatsApp.'],
+    toque: 'Toque na sua cidade para começar',
+    outra: 'Sou de outra cidade',
+    outraPerto: 'Unidade mais perto de {origem}: {cidade}.',
+    fatos: [['6 cidades', 'no Agreste'], ['Seg a Sáb', 'atendimento'], ['20 exames', 'no check-up']],
+    faixa: ['Exames de sangue', 'Check-up', 'Pediatria', 'Ultrassom', 'Dermatologia', 'Holter e MAPA 24h', 'Nutrição', 'Coleta em casa'],
+    precisaMarca: 'Exames e consultas',
+    precisaTitulo: ['Ou marque o que', 'você precisa.'],
+    precisaApoio: 'Tudo o que você marcar vai junto na mesma mensagem.',
+    completoSelo: 'O check-up do ano',
+    completoTitulo: ['Check-up', '*completo*'],
+    completoTexto: 'Os 20 exames da nossa lista anual, marcados num toque só.',
+    completoPontos: ['Hemograma, rins, fígado e tireoide', 'Hormônios, glicose e vitaminas', 'Dá para tirar o que você não quiser'],
+    completoMarcar: 'Marcar os 20 exames',
+    completoMarcado: 'Os 20 estão marcados',
+    pessoasMarca: 'Comece por aqui',
+    pessoasTitulo: ['Check-up', '*para quem?*'],
+    pessoasApoio: 'Toque em um ou mais. A equipe confirma os exames no WhatsApp.',
+    marcar: 'Marcar', marcado: 'Marcado',
+    listaMarca: 'Ou monte sua lista',
+    marcarGrupo: 'Marcar todos', desmarcarGrupo: 'Desmarcar',
+    verExames: 'Ver os {n} exames', esconderExames: 'Esconder exames',
+    passos: 'Escolha a cidade, marque o que precisa e envie no WhatsApp.',
+    tituloDireto: ['Fale com', '*a Vitalize de*', '{cidade}.'],
+    direto: 'Sua cidade já está escolhida.',
+    diretoSeguir: 'Marcar exames ou consulta',
+    trocarCidade: 'Trocar cidade',
+    pedidoNota: 'Marcado. Envie a mensagem e mande a foto do pedido na conversa.',
+    coletaMarcada: 'Coleta marcada',
+    cardEnviar: 'Enviar meu pedido',
+    posicao: '{n} de {m}', anterior: 'Unidade anterior', proxima: 'Próxima unidade',
+    unidadesMarca: 'Unidades',
+    unidadesTitulo: ['Tem Vitalize', 'perto de você.'],
+    unidadesApoio: 'Fale direto com a unidade da sua cidade.',
+    semFoto: 'Foto em breve',
+    clinicaMarca: 'Clínica',
+    clinicaTitulo: ['Consulta', 'também tem.'],
+    clinicaApoio: 'A agenda dos especialistas alterna entre as unidades. Toque no que precisa e pergunte quando tem na sua cidade.',
+    duvidasMarca: 'Dúvidas',
+    duvidasTitulo: ['Perguntas', 'frequentes.'],
+    fimMarca: 'Conforto e praticidade',
+    fimTitulo: ['Vamos marcar', '*seus exames?*'],
+    fimApoio: 'Escolha a cidade e chame no WhatsApp.',
+    fimTrocar: 'Escolher a cidade',
+    agendar: 'Agendar',
+    falarCom: 'Falar com {cidade}',
   },
 };
 

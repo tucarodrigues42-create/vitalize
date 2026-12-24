@@ -6,7 +6,26 @@ Este repositório deve ser privado. O contexto completo do projeto está em `CLA
 - `referencias/` — materiais do cliente. Nunca é publicado.
 - `tests/` — testes dos links do WhatsApp (`node tests/links.test.js`).
 
-O README completo (como rodar, editar unidades e exames, trocar o formato do link do WhatsApp, GA4 e publicação) é gerado na Etapa 5 do trabalho.
+## Versão no ar desde 24/12/2026: "estúdio 2"
+Aprovada pelo dono ("publique esse"). Substitui o visual anterior; as seções mais abaixo contam a história e podem não valer mais. A versão de antes está na branch `backup/site-v1-antes-do-estudio-2`.
+- **Arquivos:** `data.js` (dados e textos), `app.js` (lógica sem tela, usada nos testes), `site.js` (monta a tela), `styles.css`. Para trocar unidade, exame, texto ou modo do link do WhatsApp, edite só `data.js`.
+- **Visual:** dourado metálico na abertura, nos check-ups e no fecho; dourado chapado e branco no resto; letra Archivo; botões de canto reto, por preferência do dono.
+- **Topo:** vídeo do dono em looping, sem som e sem botão. As três pessoas autorizaram o uso da imagem (confirmado pelo dono em 24/12/2026). Com "reduzir movimento" ou economia de dados, fica a imagem parada.
+- **Pedido somado:** exames, check-ups, um serviço da clínica, coleta e pedido médico vão na mesma mensagem.
+- **Card da unidade:** leva o que já foi marcado; a mensagem genérica só vale sem nada marcado (muda a regra do CLAUDE.md, aprovado pelo dono em 24/12/2026).
+- **Testes:** `node tests/links.test.js`, `node tests/estado.test.js` e `node tests/vercel.test.js`.
+
+### Pendências
+- Horários por unidade.
+- Confirmar se as 6 unidades fazem os 20 exames e quais exames entram nos check-ups homem, mulher, kids e idoso.
+- Testar, num celular dentro do Instagram, se a mensagem chega escrita nos 3 links curtos (Arapiraca, Junqueiro e Teotônio Vilela).
+- WhatsApp de Arapiraca: confirmar se o número central pode ser usado.
+- ID do GA4 (enquanto faltar, a medição e o aviso de cookies ficam desligados).
+- Fotos de Coité do Nóia e Teotônio Vilela; foto própria de Campo Alegre; fachada de Junqueiro.
+- Instruções de preparo e jejum por exame; resposta sobre pedido médico.
+- Razão social e contato do encarregado de dados na política de privacidade.
+- Lista de profissionais; validar as cidades vizinhas.
+- Domínio próprio (com ele, endereço completo na imagem de compartilhamento). Logo em vetor.
 
 ## Reforma em 10 etapas (21/12/2026)
 Documentos de cada etapa em `/mnt/project-files/etapas/` (fora do repositório). Resumo do que mudou no código:
