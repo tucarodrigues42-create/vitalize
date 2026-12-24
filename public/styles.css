@@ -82,7 +82,11 @@ em { font-style: italic; font-weight: 300; font-stretch: 108%; }
 
 /* Abertura: o vídeo se dissolve no dourado; o texto fica sempre sobre o metal */
 .abre { min-height: calc(100svh - var(--barra)); display: flex; flex-direction: column; padding-top: var(--topo); background: var(--fundo); overflow: hidden; position: relative; }
-.abre__foto { --alto: clamp(128px, 100svh - 640px, 240px); /* em tela baixa encolhe, para as 6 cidades caberem */ flex: 1 0 var(--alto); height: var(--alto); width: 100%; object-fit: cover; object-position: 50% 66%; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.abre__foto { /* encolhe em tela baixa, para as 6 cidades caberem; a margem negativa deixa a ponta esfumada passar por trás do rótulo */
+  --alto: clamp(130px, 60svh - 252px, 310px); align-self: center; flex: 1 0 var(--alto); height: var(--alto); margin-bottom: calc(var(--alto) * -.2); width: min(100%, var(--alto) * 1.65); object-fit: cover; object-position: 50% 12%;
+  --baixo: linear-gradient(#000 54%, rgb(0 0 0 / .84) 63%, rgb(0 0 0 / .5) 73%, rgb(0 0 0 / .2) 83%, rgb(0 0 0 / .05) 92%, transparent);
+  --lados: linear-gradient(90deg, transparent, rgb(0 0 0 / .6) 8%, #000 19%, #000 81%, rgb(0 0 0 / .6) 92%, transparent);
+  -webkit-mask-image: var(--lados), var(--baixo); mask-image: var(--lados), var(--baixo); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .abre__corpo { position: relative; padding-block: 10px 20px; }
 .abre .marca { margin-bottom: 14px; }
 .escolha { margin-top: 24px; }
@@ -271,7 +275,7 @@ summary::-webkit-details-marker { display: none; }
   .larg { width: min(1160px, 100% - 64px); }
   :root { --metal: #dba844 url(img/ouro-largo.webp) center/cover; }
   .abre { justify-content: flex-end; }
-  .abre__foto { position: absolute; inset: var(--topo) 0 0 auto; width: min(48%, 800px); height: min(100% - var(--topo), 600px); object-position: 50% 50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 70%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; } /* o vídeo tem 800 px: não aumentar além disso */
+  .abre__foto { position: absolute; inset: var(--topo) 0 0 auto; width: min(48%, 800px); height: min(100% - var(--topo), 600px); object-position: 50% 50%; margin: 0; align-self: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 70%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; } /* o vídeo tem 800 px: não aumentar além disso */
   .abre__corpo { padding-top: 28px; }
   .barra .botao { padding-inline: 24px; font-size: 16px; }
   .escolha { max-width: 620px; } .outra select { max-width: 260px; }

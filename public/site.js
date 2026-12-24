@@ -343,6 +343,8 @@
   // aparelho não deixar tocar sozinho, fica a imagem parada. Para quando sai da tela.
   function tocarVideo() {
     var v = $('video'), rede = navigator.connection;
+    // O HTML traz o corte de celular (rostos mais perto do centro); do tablet em diante vale o corte alto.
+    if (matchMedia('(min-width: 768px)').matches) { v.poster = v.dataset.posterLargo; v.dataset.src = v.dataset.srcLargo; }
     if (calmo.matches || (rede && rede.saveData) || !('IntersectionObserver' in window)) return;
     v.muted = true;
     new IntersectionObserver(function (es) {

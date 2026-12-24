@@ -18,7 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
-  <link rel="preload" href="img/topo.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="img/topo-celular.webp" media="(max-width: 767px)" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="img/topo.webp" media="(min-width: 768px)" as="image" type="image/webp" fetchpriority="high">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -37,7 +38,7 @@
   <main>
     <section class="abre" id="inicio" aria-labelledby="t-inicio">
       <!-- Vídeo de fundo, sem som e em looping. Decorativo: não diz nada que falte no texto. site.js só o carrega se puder tocar. -->
-      <video class="abre__foto" id="video" data-src="img/topo.mp4" poster="img/topo.webp" width="800" height="718" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+      <video class="abre__foto" id="video" data-src="img/topo-celular.mp4" poster="img/topo-celular.webp" data-src-largo="img/topo.mp4" data-poster-largo="img/topo.webp" width="864" height="592" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
       <div class="larg abre__corpo">
         <p class="marca" data-e="regiao"></p>
         <h1 class="gigante" id="t-inicio"></h1>
