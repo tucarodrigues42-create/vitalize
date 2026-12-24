@@ -12,6 +12,7 @@ Aprovada pelo dono ("publique esse"). Substitui o visual anterior; as seções m
 - **Visual:** dourado metálico na abertura, nos check-ups e no fecho; dourado chapado e branco no resto; letra Archivo; botões de canto reto, por preferência do dono.
 - **Topo:** vídeo do dono em looping, sem som e sem botão. As três pessoas autorizaram o uso da imagem (confirmado pelo dono em 24/12/2026). Com "reduzir movimento" ou economia de dados, fica a imagem parada.
 - **Pedido somado:** exames, check-ups, um serviço da clínica, coleta e pedido médico vão na mesma mensagem.
+- **Mensagens prontas** (24/12/2026, pedido do dono): abertura com a cidade, um bloco com título em negrito por assunto, a pergunta e "Vim pelo site.". Textos em `data.js > mensagens`. Troca o modelo do CLAUDE.md.
 - **Card da unidade:** leva o que já foi marcado; a mensagem genérica só vale sem nada marcado (muda a regra do CLAUDE.md, aprovado pelo dono em 24/12/2026).
 - **Testes:** `node tests/links.test.js`, `node tests/estado.test.js` e `node tests/vercel.test.js`.
 

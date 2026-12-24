@@ -178,7 +178,7 @@ teste('"Não sabe qual exame?": mensagem com a cidade, link da unidade e sem uni
   const app = require('../public/app.js');
   for (const u of DATA.unidades) {
     const m = app.buildDuvidaMessage(u);
-    assert.ok(m.includes(u.cidade) && /não sei quais exames/.test(m), u.id);
+    assert.ok(m.includes(u.cidade) && /Não sei quais exames/.test(m), u.id);
   }
   assert.strictEqual(app.derivar(createState()).hrefDuvida, '#unidade');
   const s = acoes.selecionarUnidade(createState(), 'coite');
@@ -205,7 +205,7 @@ teste('o pedido soma tudo: exames, check-up, consulta, coleta e pedido médico v
   s = acoes.alternarPedido(acoes.alternarColeta(acoes.escolherServico(s, 'esp:Pediatria')));
   const v = confere(s);
   const m = decodeURIComponent(v.hrefBarra.split('text=')[1]);
-  for (const t of ['check-up kids', 'os 20 exames', 'consulta de pediatria', 'coleta em casa', 'pedido médico']) assert.ok(m.includes(t), t);
+  for (const t of ['- Kids (criança)', 'os 20 exames', '*Consulta*\n- Pediatria', '*Coleta em casa*', '*Pedido médico*']) assert.ok(m.includes(t), t);
   assert.strictEqual(v.itens.length, 5);
   for (const i of v.itens) s = acoes.tirarItem(s, i.tipo, i.id);
   assert.strictEqual(confere(s).temPedido, false);

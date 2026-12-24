@@ -44,13 +44,13 @@ var VITALIZE = {
    * QUAIS EXAMES ENTRAM EM CADA UM: [A CONFIRMAR COM A CLÍNICA]. Por isso o site não lista exames aqui
    * e a mensagem pergunta à unidade o que entra.
    * quadros: folha do movimento. folha 'curta' = 4 x 3, só a ida do gesto (a volta repete os quadros ao contrário); sem ela, 6 x 3 completa.
-   * naMensagem: como o check-up é escrito no WhatsApp.
+   * naMensagem: como o check-up é escrito no WhatsApp, no bloco *Check-up*.
    */
   checkups: [
-    { id: 'homem', nome: 'Homem', apoio: 'Check-up do homem adulto', naMensagem: 'o check-up de homem adulto', imagem: 'img/checkup-homem.webp', quadros: 'img/checkup-homem-quadros.webp', folha: 'curta' },
-    { id: 'mulher', nome: 'Mulher', apoio: 'Check-up da mulher adulta', naMensagem: 'o check-up de mulher adulta', imagem: 'img/checkup-mulher.webp', quadros: 'img/checkup-mulher-quadros.webp', folha: 'curta' },
-    { id: 'kids', nome: 'Kids', apoio: 'Check-up da criança', naMensagem: 'o check-up kids (criança)', imagem: 'img/checkup-kids.webp', quadros: 'img/checkup-kids-quadros.webp' },
-    { id: 'idoso', nome: 'Idoso', apoio: 'Check-up da pessoa idosa', naMensagem: 'o check-up de idoso', imagem: 'img/checkup-idoso.webp', quadros: 'img/checkup-idoso-quadros.webp', folha: 'curta' },
+    { id: 'homem', nome: 'Homem', apoio: 'Check-up do homem adulto', naMensagem: 'Homem adulto', imagem: 'img/checkup-homem.webp', quadros: 'img/checkup-homem-quadros.webp', folha: 'curta' },
+    { id: 'mulher', nome: 'Mulher', apoio: 'Check-up da mulher adulta', naMensagem: 'Mulher adulta', imagem: 'img/checkup-mulher.webp', quadros: 'img/checkup-mulher-quadros.webp', folha: 'curta' },
+    { id: 'kids', nome: 'Kids', apoio: 'Check-up da criança', naMensagem: 'Kids (criança)', imagem: 'img/checkup-kids.webp', quadros: 'img/checkup-kids-quadros.webp' },
+    { id: 'idoso', nome: 'Idoso', apoio: 'Check-up da pessoa idosa', naMensagem: 'Idoso', imagem: 'img/checkup-idoso.webp', quadros: 'img/checkup-idoso-quadros.webp', folha: 'curta' },
   ],
 
   // Cada exame pertence a exatamente um grupo.
@@ -183,35 +183,38 @@ var VITALIZE = {
     { nome: 'Taquarana', unidade: 'coite' },
   ],
 
-  // Modelos de mensagem. {cidade} é trocado pelo nome da cidade da unidade.
+  /*
+   * Mensagens prontas do WhatsApp. Todo pedido sai na mesma ordem, para a unidade achar tudo rápido:
+   *   abertura com a cidade, um bloco por assunto (só os marcados), a pergunta e "Vim pelo site."
+   * *texto* aparece em negrito no WhatsApp. {cidade} = cidade da unidade; {n} = quantidade.
+   */
   mensagens: {
+    abertura: 'Olá! Quero agendar na Vitalize de {cidade}.',
+    // Títulos dos blocos, na ordem em que aparecem.
+    blocos: {
+      checkup: '*Check-up*',
+      exames: '*Exames ({n})*',
+      consulta: '*Consulta*',
+      exameClinica: '*Exame na clínica*',
+      coleta: '*Coleta em casa*',
+      pedido: '*Pedido médico*',
+    },
+    checkupCompleto: 'Completo (os 20 exames)',
+    coleta: 'Prefiro que a equipe venha até mim',
+    pedido: 'Vou mandar a foto aqui na conversa',
+    // Só com check-up homem, mulher, kids ou idoso: a clínica ainda não confirmou quais exames entram.
+    perguntaCheckup: 'Quais exames entram no check-up {lista}?',
+    fechamento: 'Pode me passar valores e horários disponíveis?',
     // Última linha de toda mensagem: mostra ao atendente que o contato veio do site (para contar os leads).
     // Deixe '' para não usar.
     origem: 'Vim pelo site.',
-    abertura: 'Olá! Quero agendar na Vitalize de {cidade}.',
-    tituloExames: 'Exames:',
-    checkupCompleto: 'Quero o check-up completo (os 20 exames).',
-    checkupCompletoExtra: 'Também quero o check-up completo (os 20 exames).', // junto com homem, mulher, kids ou idoso
-    // {lista}: check-ups marcados (homem, mulher, kids, idoso).
-    checkups: 'Quero {lista}.',
-    tituloExamesExtras: 'Também quero estes exames:',
-    fechamentoCheckups: 'Quais exames entram e quais são os valores e horários?',
-    fechamento: 'Pode me passar valores e horários disponíveis?',
+
+    // Botão do card da unidade, sem nada marcado.
     card: 'Olá! Quero atendimento na Vitalize de {cidade}.',
-    // Botão "Não sabe qual exame?": abre o WhatsApp da unidade com esta pergunta.
-    duvida: 'Olá! Quero agendar na Vitalize de {cidade}, mas não sei quais exames fazer. Pode me ajudar?',
-    // Um modelo para cada caminho, quando a pessoa marca uma coisa só.
-    pedido: 'Olá! Tenho um pedido médico e quero fazer os exames na Vitalize de {cidade}.\n\nPosso mandar a foto do pedido por aqui?',
-    consulta: 'Olá! Quero agendar {servico} na Vitalize de {cidade}.\n\nQuais dias e horários vocês têm?',
-    consultaEspecialidade: 'uma consulta de {nome}', // {nome} = especialidade escolhida
-    consultaExame: '{nome}',                          // {nome} = exame da clínica escolhido
-    coleta: 'Olá! Quero fazer coleta em casa pela Vitalize de {cidade}.\n\nComo funciona e quais horários vocês têm?',
-    // Quando a pessoa marca mais de uma coisa, estas linhas entram depois dos exames.
-    somaServico: 'Quero agendar {servico}.',
-    somaServicoExtra: 'Também quero agendar {servico}.',
-    somaColeta: 'Prefiro a coleta em casa.',
-    somaPedido: 'Tenho um pedido médico. Posso mandar a foto por aqui?',
-    pergunta: 'Olá! Tenho uma dúvida para a Vitalize de {cidade}: {pergunta}',
+    // Botão "Não sabe qual exame?".
+    duvida: 'Olá! Quero agendar na Vitalize de {cidade}.\n\n*Dúvida*\n- Não sei quais exames fazer. Pode me ajudar?',
+    // Perguntas frequentes.
+    pergunta: 'Olá! Falo com a Vitalize de {cidade}?\n\n*Dúvida*\n- {pergunta}',
   },
 
   // Caminhos para quem não quer montar lista de exames. "pedido" marca aqui mesmo; os outros levam à parte da Clínica.

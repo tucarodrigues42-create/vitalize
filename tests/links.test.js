@@ -59,11 +59,11 @@ for (const u of DATA.unidades) {
       for (const outra of DATA.unidades) if (outra.id !== u.id) assert.ok(!texto.includes(`de ${outra.cidade}.`));
       assert.ok(texto.endsWith('Pode me passar valores e horários disponíveis?' + ORIGEM));
       assert.ok(!/R\$|\d+,\d{2}/.test(texto), 'sem preço');
-      if (c.ids.length === 0) assert.ok(!texto.includes('Exames:'));
-      if (c.ids.length === 1) assert.ok(texto.includes('Exames:\n- Hemograma\n'));
+      if (c.ids.length === 0) assert.ok(!texto.includes('*'));
+      if (c.ids.length === 1) assert.ok(texto.includes('\n\n*Exames (1)*\n- Hemograma\n\n'));
       if (c.ids.length === 20) {
-        assert.ok(texto.includes('Quero o check-up completo (os 20 exames).'));
-        assert.ok(!texto.includes('Exames:'));
+        assert.ok(texto.includes('\n\n*Check-up*\n- Completo (os 20 exames)\n\n'));
+        assert.ok(!texto.includes('*Exames'));
       }
       linhas.push({ unidade: u.id, exames: c.ids.length, modo: u.whatsapp.modo, url });
     });
@@ -88,10 +88,10 @@ const motivosLinhas = [];
 for (const u of DATA.unidades) {
   const base = acoes.unidadeInicial(createState(), u.id);
   const casos = [
-    ['pedido', acoes.alternarPedido(base), 'pedido médico'],
-    ['consulta+pediatria', acoes.escolherServico(base, 'esp:Pediatria'), 'uma consulta de pediatria'],
-    ['consulta+ECG', acoes.escolherServico(base, 'exame:Eletrocardiograma'), 'agendar Eletrocardiograma'],
-    ['coleta', acoes.alternarColeta(base), 'coleta em casa'],
+    ['pedido', acoes.alternarPedido(base), '*Pedido médico*\n- '],
+    ['consulta+pediatria', acoes.escolherServico(base, 'esp:Pediatria'), '*Consulta*\n- Pediatria'],
+    ['consulta+ECG', acoes.escolherServico(base, 'exame:Eletrocardiograma'), '*Exame na clínica*\n- Eletrocardiograma'],
+    ['coleta', acoes.alternarColeta(base), '*Coleta em casa*\n- '],
   ];
   for (const [rotulo, s, trecho] of casos) {
     teste(`${u.id} motivo ${rotulo}`, () => {
@@ -106,7 +106,7 @@ for (const u of DATA.unidades) {
   }
   teste(`${u.id} pergunta do FAQ`, () => {
     const msg = buildPerguntaMessage(u, 'Precisa de jejum?');
-    assert.ok(msg.includes(`Vitalize de ${u.cidade}: Precisa de jejum?`));
+    assert.ok(msg.includes(`Vitalize de ${u.cidade}?\n\n*Dúvida*\n- Precisa de jejum?`));
   });
 }
 teste('motivo exames continua igual à mensagem de exames', () => {
@@ -116,6 +116,21 @@ teste('motivo exames continua igual à mensagem de exames', () => {
 });
 teste('serviços = especialidades + exames da clínica', () => {
   assert.strictEqual(servicos().length, DATA.textos.especialidades.length + DATA.textos.examesClinica.length);
+});
+teste('toda combinação sai em blocos, na mesma ordem e sem sobra', () => {
+  const ordem = ['*Check-up*', '*Exames (2)*', '*Consulta*', '*Coleta em casa*', '*Pedido médico*'];
+  for (const u of DATA.unidades) for (let bits = 0; bits < 32; bits++) {
+    let s = acoes.unidadeInicial(createState(), u.id);
+    if (bits & 1) s = acoes.alternarCheckupDe(s, 'kids');
+    if (bits & 2) s = acoes.alternarExame(acoes.alternarExame(s, 'tsh-t4'), 'ferritina');
+    if (bits & 4) s = acoes.escolherServico(s, 'esp:Nutrição');
+    if (bits & 8) s = acoes.alternarColeta(s);
+    if (bits & 16) s = acoes.alternarPedido(s);
+    const msg = buildMensagem(u, s);
+    assert.deepStrictEqual(msg.match(/^\*.*\*$/gm) || [], ordem.filter((_, i) => bits & (1 << i)));
+    assert.ok(!/\n{3}|[{}]|undefined/.test(msg), msg);
+    assert.strictEqual(new URL(buildWhatsAppUrl(u, msg)).searchParams.get('text'), msg);
+  }
 });
 teste('24 mensagens de uma coisa só', () => assert.strictEqual(motivosLinhas.length, 24));
 

@@ -240,21 +240,25 @@
     return o ? texto + '\n\n' + o : texto;
   }
 
-  // Mensagem do pedido. Uma coisa só: o modelo próprio dela. Mais de uma: tudo na mesma mensagem.
+  // Um bloco: título e uma linha por item.
+  function bloco(titulo, linhas) {
+    return [titulo].concat(linhas.map(function (l) { return '- ' + l; })).join('\n');
+  }
+
+  // Mensagem do pedido: abertura, um bloco por assunto marcado (sempre na mesma ordem), a pergunta e a origem.
   function buildMensagem(unidade, s) {
-    var m = DATA.mensagens, sv = servicoDe(s.servico), exames = temExames(s);
-    var servico = sv && fmt(sv.tipo === 'esp' ? m.consultaEspecialidade : m.consultaExame, { nome: sv.tipo === 'esp' ? sv.nome.toLowerCase() : sv.nome });
-    var tipos = (exames ? 1 : 0) + (sv ? 1 : 0) + (s.coleta ? 1 : 0) + (s.pedido ? 1 : 0);
-    if (tipos === 0 || (tipos === 1 && exames)) return buildMessage(unidade, s.exames, s.checkups);
-    if (tipos === 1) {
-      if (sv) return comOrigem(comCidade(m.consulta, unidade).replace('{servico}', servico));
-      return comOrigem(comCidade(s.coleta ? m.coleta : m.pedido, unidade));
-    }
-    var partes = [comCidade(m.abertura, unidade)].concat(partesExames(s.exames, s.checkups));
-    if (sv) partes.push(fmt(exames ? m.somaServicoExtra : m.somaServico, { servico: servico }));
-    if (s.coleta) partes.push(m.somaColeta);
-    if (s.pedido) partes.push(m.somaPedido);
-    partes.push(s.checkups.length ? m.fechamentoCheckups : m.fechamento);
+    var m = DATA.mensagens, b = m.blocos, sv = servicoDe(s.servico), ids = normalizarExames(s.exames);
+    var todos = ids.length === DATA.exames.length;
+    var cks = DATA.checkups.filter(function (c) { return s.checkups.indexOf(c.id) !== -1; });
+    var linhasCheckup = cks.map(function (c) { return c.naMensagem; }).concat(todos ? m.checkupCompleto : []);
+    var partes = [comCidade(m.abertura, unidade)];
+    if (linhasCheckup.length) partes.push(bloco(b.checkup, linhasCheckup));
+    if (ids.length && !todos) partes.push(bloco(fmt(b.exames, { n: ids.length }), ids.map(function (id) { return achar(DATA.exames, 'id', id).nome; })));
+    if (sv) partes.push(bloco(sv.tipo === 'esp' ? b.consulta : b.exameClinica, [sv.nome]));
+    if (s.coleta) partes.push(bloco(b.coleta, [m.coleta]));
+    if (s.pedido) partes.push(bloco(b.pedido, [m.pedido]));
+    var pergunta = cks.length ? fmt(m.perguntaCheckup, { lista: enumerar(cks.map(function (c) { return c.nome.toLowerCase(); })) }) + '\n' : '';
+    partes.push(pergunta + m.fechamento);
     return comOrigem(partes.join('\n\n'));
   }
 
@@ -267,26 +271,9 @@
     return itens.length < 2 ? itens.join('') : itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1];
   }
 
-  function partesExames(exameIds, checkupIds) {
-    var m = DATA.mensagens;
-    var ids = normalizarExames(exameIds || []);
-    var cks = DATA.checkups.filter(function (c) { return (checkupIds || []).indexOf(c.id) !== -1; });
-    var partes = [];
-    if (cks.length) partes.push(fmt(m.checkups, { lista: enumerar(cks.map(function (c) { return c.naMensagem; })) }));
-    if (ids.length === DATA.exames.length) {
-      partes.push(cks.length ? m.checkupCompletoExtra : m.checkupCompleto);
-    } else if (ids.length > 0) {
-      var nomes = ids.map(function (id) { return '- ' + achar(DATA.exames, 'id', id).nome; });
-      partes.push((cks.length ? m.tituloExamesExtras : m.tituloExames) + '\n' + nomes.join('\n'));
-    }
-    return partes;
-  }
-
+  // Só exames e check-ups (usada nos testes).
   function buildMessage(unidade, exameIds, checkupIds) {
-    var m = DATA.mensagens;
-    var partes = [comCidade(m.abertura, unidade)].concat(partesExames(exameIds, checkupIds));
-    partes.push((checkupIds || []).length ? m.fechamentoCheckups : m.fechamento);
-    return comOrigem(partes.join('\n\n'));
+    return buildMensagem(unidade, Object.assign(createState(), { exames: exameIds || [], checkups: checkupIds || [] }));
   }
 
   function buildCardMessage(unidade) {
