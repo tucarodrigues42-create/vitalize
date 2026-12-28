@@ -81,13 +81,14 @@ em { font-style: italic; font-weight: 300; font-stretch: 108%; }
 .menu .botao { margin-top: 20px; }
 
 /* Abertura: o vídeo se dissolve no dourado; o texto fica sempre sobre o metal */
-.abre { min-height: calc(100svh - var(--barra)); display: flex; flex-direction: column; padding-top: var(--topo); background: var(--fundo); overflow: hidden; position: relative; }
+.abre { min-height: calc(100vh - var(--barra)); min-height: calc(100svh - var(--barra)); display: flex; flex-direction: column; padding-top: var(--topo); background: var(--fundo); overflow: hidden; position: relative; }
 .abre__foto { /* sempre na largura toda da tela: mais estreito, vira um quadrado solto. Só a base se dissolve; a margem negativa põe o texto sobre a ponta esfumada */
   --alto: min(clamp(56vw, 60svh - 190px, 68.5vw), 360px); flex: none; height: var(--alto); margin-bottom: calc(var(--alto) * -.2);
-  --baixo: linear-gradient(#000 50%, rgb(0 0 0 / .86) 60%, rgb(0 0 0 / .55) 71%, rgb(0 0 0 / .22) 83%, rgb(0 0 0 / .05) 93%, transparent);
+  --baixo: linear-gradient(#000 58%, rgb(0 0 0 / .84) 66%, rgb(0 0 0 / .5) 75%, rgb(0 0 0 / .18) 85%, rgb(0 0 0 / .04) 94%, transparent);
   -webkit-mask-image: var(--baixo); mask-image: var(--baixo); } /* a máscara fica na caixa, e não no vídeo, e é uma só: funciona igual no iPhone e no Android */
 .abre__foto video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; pointer-events: none; }
 .abre__foto video::-webkit-media-controls-start-playback-button { display: none; -webkit-appearance: none; } /* iPhone em modo de pouca energia: sem o botão de tocar por cima da imagem */
+@supports not (height: 1svh) { .abre__foto { --alto: min(62vw, 360px); } } /* navegador antigo, sem svh */
 .abre__corpo { position: relative; padding-block: 10px 20px; }
 .abre .marca { margin-bottom: 14px; }
 .escolha { margin-top: 24px; }

@@ -369,12 +369,23 @@
     if (matchMedia('(min-width: 768px)').matches) { v.poster = v.dataset.posterLargo; v.dataset.src = v.dataset.srcLargo; }
     if (calmo.matches || (rede && rede.saveData) || !('IntersectionObserver' in window)) return;
     v.muted = true;
-    new IntersectionObserver(function (es) {
-      if (!es[es.length - 1].isIntersecting) { v.pause(); return; }
+    var naTela = false;
+    function tocar() {
+      if (!naTela || document.hidden || calmo.matches) return;
       if (!v.src) v.src = v.dataset.src;
+      if (!v.paused) return;
       var p = v.play();
-      if (p) p.catch(function () { /* fica a imagem parada */ });
+      if (p) p.catch(function () { /* fica a imagem parada até o próximo toque */ });
+    }
+    new IntersectionObserver(function (es) {
+      naTela = es[es.length - 1].isIntersecting;
+      if (naTela) tocar(); else v.pause();
     }).observe(v);
+    // O celular para o vídeo quando a pessoa sai do app (ex.: abre o WhatsApp) e não retoma sozinho.
+    document.addEventListener('visibilitychange', tocar);
+    addEventListener('pageshow', tocar);
+    // iPhone com pouca bateria só deixa tocar depois de um toque na página.
+    document.addEventListener('click', tocar);
     calmo.addEventListener('change', function () { if (calmo.matches) v.pause(); });
   }
 
